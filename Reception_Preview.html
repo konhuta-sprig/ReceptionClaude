@@ -1,0 +1,3638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Reception — Interactive Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<style>
+:root {
+  --berry: #6D2E46;
+  --berry-dark: #4F1E32;
+  --berry-light: #8B4561;
+  --rose: #A26769;
+  --rose-soft: #C49495;
+  --cream: #ECE2D0;
+  --cream-soft: #F5EFE3;
+  --cream-pale: #FBF7EE;
+  --paper: #FFFFFF;
+  --ink: #1F1A1C;
+  --ink-soft: #3A3438;
+  --muted: #8A7A75;
+  --muted-light: #B5A8A2;
+  --line: #D8CFC2;
+  --line-soft: #ECE4D6;
+  --accent: #C8553D;
+  --green: #5C7F50;
+  --green-light: #E8EFE3;
+  --warning: #D4A04B;
+  --warning-light: #FAF1DE;
+  --info: #4A6B8A;
+  --info-light: #E5EBF1;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: var(--cream-soft);
+  color: var(--ink);
+  font-family: 'Inter', -apple-system, sans-serif;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-image:
+    radial-gradient(circle at 20% 0%, rgba(109, 46, 70, 0.04) 0%, transparent 40%),
+    radial-gradient(circle at 80% 100%, rgba(162, 103, 105, 0.05) 0%, transparent 40%);
+}
+
+#root { min-height: 100vh; }
+
+.serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--rose-soft); }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes pulseDot {
+  0%, 100% { opacity: 0.4; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.fade-up { animation: fadeUp 0.4s ease-out both; }
+.fade-in { animation: fadeIn 0.3s ease-out both; }
+
+.shimmer {
+  background: linear-gradient(90deg, var(--cream-soft) 0%, var(--line-soft) 50%, var(--cream-soft) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.8s ease-in-out infinite;
+  border-radius: 4px;
+}
+
+/* ============ BUTTONS ============ */
+.btn {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.btn-primary { background: var(--berry); color: var(--cream); }
+.btn-primary:hover:not(:disabled) { background: var(--berry-dark); }
+.btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-secondary { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.btn-secondary:hover { background: var(--cream-soft); border-color: var(--rose); }
+.btn-ghost { background: transparent; color: var(--muted); }
+.btn-ghost:hover { color: var(--berry); background: var(--cream-soft); }
+.btn-sm { font-size: 12px; padding: 6px 10px; }
+
+/* ============ PILLS ============ */
+.pill {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.pill-berry { background: var(--berry); color: var(--cream); }
+.pill-rose { background: var(--rose); color: var(--cream); }
+.pill-cream { background: var(--cream-soft); color: var(--berry); border: 1px solid var(--line); }
+.pill-green { background: var(--green-light); color: var(--green); }
+.pill-warning { background: var(--warning-light); color: #9A7530; }
+.pill-info { background: var(--info-light); color: var(--info); }
+.pill-ink { background: var(--ink); color: var(--cream); }
+
+/* ============ LAYOUT ============ */
+.app-shell {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  min-height: 100vh;
+}
+.sidebar {
+  background: linear-gradient(180deg, var(--berry) 0%, var(--berry-dark) 100%);
+  color: var(--cream);
+  padding: 24px 18px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.main {
+  background: var(--cream-soft);
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ============ SIDEBAR ============ */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px 8px;
+}
+.logo-mark {
+  width: 32px;
+  height: 32px;
+  background: var(--cream);
+  color: var(--berry);
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+}
+.logo-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--cream);
+}
+.nav-group { margin-top: 24px; }
+.nav-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--rose-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  padding: 0 10px 8px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: var(--cream);
+  font-size: 13px;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  transition: background 0.15s ease;
+  font-family: inherit;
+}
+.nav-item:hover { background: rgba(255,255,255,0.06); }
+.nav-item.active { background: rgba(255,255,255,0.14); }
+.nav-item .count {
+  margin-left: auto;
+  font-size: 11px;
+  background: rgba(255,255,255,0.15);
+  padding: 1px 6px;
+  border-radius: 8px;
+}
+.nav-item .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--rose-soft);
+  flex-shrink: 0;
+}
+.reset-btn {
+  margin-top: auto;
+  background: rgba(255,255,255,0.06);
+  color: var(--cream);
+  border: 1px solid rgba(255,255,255,0.15);
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 0.15s ease;
+}
+.reset-btn:hover { background: rgba(255,255,255,0.12); }
+
+/* ============ TOP BAR ============ */
+.top-bar {
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  padding: 14px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.breadcrumb { color: var(--muted); font-size: 13px; }
+.breadcrumb .sep { margin: 0 6px; color: var(--line); }
+.breadcrumb .current { color: var(--ink); font-weight: 500; }
+
+/* ============ STEPPER ============ */
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 12px 32px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  transition: all 0.15s ease;
+}
+.step:hover { background: var(--cream-soft); }
+.step.active { color: var(--berry); background: var(--cream-soft); font-weight: 600; }
+.step.done { color: var(--ink); }
+.step .num {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 600;
+}
+.step.active .num { background: var(--berry); color: var(--cream); }
+.step.done .num { background: var(--green); color: var(--cream); }
+.step-divider {
+  width: 20px;
+  height: 1px;
+  background: var(--line);
+  margin: 0 2px;
+}
+
+/* ============ PAGE HEADER ============ */
+.page-header { padding: 28px 32px 18px; }
+.page-eyebrow {
+  font-size: 11px;
+  color: var(--rose);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 6px;
+}
+.page-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 36px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.1;
+}
+.page-subtitle {
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 6px;
+  max-width: 720px;
+  line-height: 1.5;
+}
+
+/* ============ PANELS ============ */
+.panel {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.panel-header {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.panel-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+.panel-body { padding: 18px; }
+
+/* ============ AI SUMMARY ============ */
+.ai-summary {
+  background: linear-gradient(135deg, var(--cream-soft), var(--cream-pale));
+  border: 1px solid var(--rose-soft);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+}
+.ai-summary-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--berry);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 8px;
+}
+.ai-summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 16px;
+  font-size: 12px;
+}
+.ai-fact-label { color: var(--muted); font-size: 11px; }
+.ai-fact-value { color: var(--ink); font-weight: 500; }
+
+/* ============ ONBOARDING ============ */
+.onboarding-bg {
+  background: linear-gradient(135deg, var(--berry) 0%, var(--berry-dark) 100%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  position: relative;
+  overflow: hidden;
+}
+.onboarding-bg::before {
+  content: 'R';
+  position: absolute;
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 700;
+  font-size: 800px;
+  color: rgba(255, 255, 255, 0.04);
+  right: -200px;
+  bottom: -300px;
+  line-height: 0.8;
+  pointer-events: none;
+}
+.onboarding-card {
+  background: var(--paper);
+  border-radius: 14px;
+  padding: 40px;
+  max-width: 560px;
+  width: 100%;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  position: relative;
+  z-index: 1;
+}
+.onboarding-progress {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 28px;
+}
+.onboarding-progress-bar {
+  flex: 1;
+  height: 3px;
+  background: var(--line);
+  border-radius: 2px;
+}
+.onboarding-progress-bar.done { background: var(--berry); }
+.onboarding-eyebrow {
+  font-size: 11px;
+  color: var(--rose);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 8px;
+}
+.onboarding-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.1;
+  margin-bottom: 8px;
+}
+.onboarding-sub {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 28px;
+}
+.connect-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-bottom: 10px;
+  transition: all 0.15s ease;
+}
+.connect-row.connected {
+  border-color: var(--green);
+  background: var(--green-light);
+}
+.connect-row-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.connect-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 13px;
+  background: var(--cream-soft);
+  color: var(--berry);
+}
+.connect-name { font-weight: 600; font-size: 14px; }
+.connect-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* ============ BRIEF ============ */
+.brief-area {
+  padding: 64px 32px;
+  max-width: 920px;
+  margin: 0 auto;
+  width: 100%;
+}
+.brief-input-wrap {
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  padding: 18px;
+  transition: all 0.2s ease;
+}
+.brief-input-wrap:focus-within {
+  border-color: var(--berry);
+  box-shadow: 0 0 0 3px rgba(109, 46, 70, 0.08);
+}
+.brief-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  resize: none;
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  line-height: 1.5;
+  background: transparent;
+  min-height: 80px;
+}
+.brief-input::placeholder { color: var(--muted-light); }
+.brief-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+.brief-hint { font-size: 12px; color: var(--muted); }
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+.chip {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  padding: 8px 14px;
+  border-radius: 100px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: inherit;
+  text-align: left;
+}
+.chip:hover {
+  border-color: var(--berry);
+  color: var(--berry);
+  background: var(--cream-soft);
+}
+
+/* ============ VENUE CARDS ============ */
+.venue-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  padding: 0 32px 24px;
+}
+.venue-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+}
+.venue-card:hover {
+  border-color: var(--rose);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(109, 46, 70, 0.08);
+}
+.venue-card.selected {
+  border: 2px solid var(--berry);
+  box-shadow: 0 0 0 3px rgba(109, 46, 70, 0.1);
+}
+.venue-img {
+  height: 110px;
+  background: linear-gradient(135deg, var(--rose), var(--berry));
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cream);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 32px;
+  font-weight: 600;
+}
+.venue-img-pattern {
+  position: absolute;
+  inset: 0;
+  opacity: 0.15;
+  background-image:
+    radial-gradient(circle at 30% 30%, rgba(255,255,255,0.4) 0%, transparent 30%),
+    radial-gradient(circle at 70% 70%, rgba(255,255,255,0.3) 0%, transparent 30%);
+}
+.venue-score {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(255,255,255,0.95);
+  color: var(--berry);
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.venue-body { padding: 14px; flex: 1; display: flex; flex-direction: column; }
+.venue-name { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+.venue-meta {
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.venue-reasons {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 11px;
+}
+.venue-reason {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin-bottom: 4px;
+  color: var(--ink-soft);
+}
+.venue-reason::before {
+  content: "•";
+  color: var(--berry);
+  font-weight: 700;
+}
+
+/* ============ OUTREACH ============ */
+.outreach-grid {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 0;
+  flex: 1;
+  min-height: 0;
+}
+.outreach-list {
+  border-right: 1px solid var(--line);
+  background: var(--paper);
+  overflow-y: auto;
+}
+.thread-item {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line-soft);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: background 0.1s ease;
+  border-left: 3px solid transparent;
+}
+.thread-item:hover { background: var(--cream-soft); }
+.thread-item.active {
+  background: var(--cream-soft);
+  border-left-color: var(--berry);
+}
+.thread-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.thread-from { font-weight: 600; font-size: 13px; }
+.thread-time { font-size: 11px; color: var(--muted); }
+.thread-preview {
+  font-size: 12px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.thread-status-row { display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
+
+.thread-detail {
+  background: var(--paper);
+  overflow-y: auto;
+  padding: 24px 32px;
+}
+.thread-header {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 20px;
+}
+.thread-subject {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.thread-participants { font-size: 12px; color: var(--muted); }
+
+.message {
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--line-soft);
+  background: var(--paper);
+}
+.message.outbound { background: var(--cream-soft); margin-left: 24px; }
+.message.inbound { margin-right: 24px; }
+.message-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+.message-sender {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.agent-tag {
+  background: var(--berry);
+  color: var(--cream);
+  font-size: 9px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.message-time { font-size: 11px; color: var(--muted); }
+.message-body {
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+/* ============ DECISION CARD ============ */
+.decision-card {
+  background: linear-gradient(180deg, var(--berry) 0%, var(--berry-dark) 100%);
+  color: var(--cream);
+  border-radius: 10px;
+  padding: 18px;
+  margin-bottom: 18px;
+}
+.decision-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--rose-soft);
+  margin-bottom: 6px;
+}
+.decision-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 19px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.decision-body { font-size: 13px; line-height: 1.5; opacity: 0.95; margin-bottom: 14px; }
+.decision-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn-decision-primary {
+  background: var(--cream);
+  color: var(--berry);
+  font-weight: 600;
+}
+.btn-decision-primary:hover { background: white; }
+.btn-decision-secondary {
+  background: transparent;
+  color: var(--cream);
+  border: 1px solid rgba(255,255,255,0.3);
+}
+.btn-decision-secondary:hover { background: rgba(255,255,255,0.1); }
+
+/* ============ TASKS ============ */
+.task-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.task-row:last-child { border-bottom: none; }
+.task-check {
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--line);
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+  background: var(--paper);
+}
+.task-check:hover { border-color: var(--berry); }
+.task-check.done {
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+}
+.task-content { flex: 1; min-width: 0; }
+.task-title { font-size: 13px; font-weight: 500; color: var(--ink); }
+.task-title.done { text-decoration: line-through; color: var(--muted); }
+.task-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.task-owner {
+  background: var(--cream-soft);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.task-owner.agent {
+  background: var(--berry);
+  border-color: var(--berry);
+  color: var(--cream);
+}
+
+/* ============ TIMELINE ============ */
+.timeline {
+  position: relative;
+  padding: 8px 0;
+}
+.timeline-line {
+  position: absolute;
+  left: 22px;
+  top: 14px;
+  bottom: 14px;
+  width: 1px;
+  background: var(--line);
+}
+.timeline-item {
+  display: flex;
+  gap: 12px;
+  padding: 10px 18px;
+  position: relative;
+}
+.timeline-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--berry);
+  flex-shrink: 0;
+  margin-top: 6px;
+  position: relative;
+  z-index: 1;
+  margin-left: 3px;
+}
+.timeline-dot.muted { background: var(--line); }
+.timeline-dot.green { background: var(--green); }
+.timeline-content { flex: 1; }
+.timeline-title { font-size: 13px; font-weight: 500; color: var(--ink); }
+.timeline-time { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+/* ============ DASHBOARD STATS ============ */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  padding: 24px 32px 0;
+}
+.stat-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px 18px;
+}
+.stat-label {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 6px;
+}
+.stat-value {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1;
+}
+.stat-trend { font-size: 11px; color: var(--green); margin-top: 4px; }
+.stat-trend.negative { color: var(--accent); }
+
+/* ============ ATTENDEE / GUEST LIST ============ */
+.guest-row {
+  display: grid;
+  grid-template-columns: auto 1.5fr 1fr 1fr 80px 80px;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 13px;
+}
+.guest-row:hover { background: var(--cream-soft); }
+.guest-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--rose), var(--berry));
+  color: var(--cream);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.guest-name { font-weight: 600; color: var(--ink); }
+.guest-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.guest-rsvp-toggle {
+  display: flex;
+  gap: 4px;
+}
+.rsvp-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  transition: all 0.15s ease;
+}
+.rsvp-btn.yes.active { background: var(--green); border-color: var(--green); color: white; }
+.rsvp-btn.no.active { background: var(--accent); border-color: var(--accent); color: white; }
+.rsvp-btn.maybe.active { background: var(--warning); border-color: var(--warning); color: white; }
+
+/* ============ DETAIL ROW ============ */
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  padding: 4px 0;
+}
+.detail-row .detail-label { color: var(--muted); }
+.detail-row .detail-value {
+  font-weight: 500;
+  color: var(--ink);
+  text-align: right;
+}
+.detail-row .detail-value.highlight { color: var(--berry); }
+
+/* ============ DEMO BANNER ============ */
+.demo-banner {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  background: var(--ink);
+  color: var(--cream);
+  padding: 8px 14px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 500;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  pointer-events: none;
+}
+.demo-banner-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--green);
+  border-radius: 50%;
+  animation: pulseDot 1.4s ease-in-out infinite;
+}
+
+/* ============ MODAL ============ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(31, 26, 28, 0.5);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.2s ease-out;
+}
+.modal {
+  background: var(--paper);
+  border-radius: 12px;
+  max-width: 540px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  animation: fadeUp 0.25s ease-out;
+}
+.modal-header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.modal-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 600;
+}
+.modal-body { padding: 24px; }
+.modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* ============ FORM ELEMENTS ============ */
+.form-row { margin-bottom: 16px; }
+.form-label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+.form-input, .form-select, .form-textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--paper);
+  transition: border-color 0.15s ease;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  outline: none;
+  border-color: var(--berry);
+  box-shadow: 0 0 0 3px rgba(109, 46, 70, 0.08);
+}
+.form-textarea { resize: vertical; min-height: 80px; }
+
+/* ============ EMPTY STATE ============ */
+.empty {
+  padding: 60px 32px;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* ============ DAY-OF / LIVE EVENT ============ */
+.live-banner {
+  background: linear-gradient(90deg, var(--accent), #B14530);
+  color: white;
+  padding: 12px 32px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.live-banner .pulse-dot-live {
+  width: 8px;
+  height: 8px;
+  background: white;
+  border-radius: 50%;
+  animation: pulseDot 1.2s ease-in-out infinite;
+}
+
+/* ============ SETTINGS / GUARDRAILS ============ */
+.toggle {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  background: var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  flex-shrink: 0;
+}
+.toggle.on { background: var(--berry); }
+.toggle::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.2s ease;
+}
+.toggle.on::after { transform: translateX(16px); }
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line-soft);
+  gap: 16px;
+}
+.setting-row:last-child { border-bottom: none; }
+.setting-label { font-size: 13px; font-weight: 500; color: var(--ink); margin-bottom: 2px; }
+.setting-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+/* ============ ROI CHART ============ */
+.bar-chart {
+  display: flex;
+  align-items: flex-end;
+  height: 180px;
+  gap: 8px;
+  padding: 22px 0 0;
+}
+.bar {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  justify-content: flex-end;
+}
+.bar-fill {
+  width: 100%;
+  background: linear-gradient(180deg, var(--rose), var(--berry));
+  border-radius: 4px 4px 0 0;
+  position: relative;
+  transition: height 0.6s ease-out;
+  min-height: 4px;
+}
+.bar-label { font-size: 10px; color: var(--muted); }
+.bar-value {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--berry);
+  white-space: nowrap;
+}
+
+/* ============ FEEDBACK STARS ============ */
+.star-rating { display: flex; gap: 4px; }
+.star-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s ease;
+}
+.star-btn:hover, .star-btn.active { color: var(--warning); }
+
+/* ============ LOADING ============ */
+.loading-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  color: var(--berry);
+  font-size: 13px;
+  border-top: 1px solid var(--line-soft);
+}
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--line);
+  border-top-color: var(--berry);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* ============ SECTION LABEL ============ */
+.section-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--rose);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useMemo, useRef } = React;
+
+// ============================================================
+// ICONS
+// ============================================================
+const Icon = ({ name, size = 16, color = "currentColor", style = {} }) => {
+  const props = { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: color, strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", style };
+  const paths = {
+    home: <><path d="M3 9.5L12 3l9 6.5V21H3V9.5z"/><path d="M9 21V12h6v9"/></>,
+    inbox: <><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.5L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.5-6.5A2 2 0 0016.76 4H7.24a2 2 0 00-1.74 1.5z"/></>,
+    calendar: <><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></>,
+    sparkle: <><path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3z"/><path d="M19 14l.7 2L22 17l-2.3.7L19 20l-.7-2.3L16 17l2.3-1z"/></>,
+    send: <><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></>,
+    check: <polyline points="20 6 9 17 4 12"/>,
+    chevronRight: <polyline points="9 18 15 12 9 6"/>,
+    chevronLeft: <polyline points="15 18 9 12 15 6"/>,
+    arrowRight: <><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></>,
+    users: <><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></>,
+    creditCard: <><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></>,
+    chart: <><polyline points="3 3 3 21 21 21"/><polyline points="3 16 7 12 11 14 16 9 21 12"/></>,
+    settings: <><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></>,
+    mapPin: <><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></>,
+    star: <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>,
+    starFill: <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/>,
+    clock: <><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></>,
+    edit: <><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></>,
+    refresh: <><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></>,
+    x: <><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></>,
+    file: <><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></>,
+    bell: <><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></>,
+    plus: <><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></>,
+    search: <><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></>,
+    phone: <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/>,
+    mail: <><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></>,
+    flag: <><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></>,
+    trendUp: <><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></>,
+    dollar: <><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></>,
+    coffee: <><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></>,
+    activity: <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>,
+    paperPlane: <><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></>,
+    messageSquare: <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>,
+    shieldCheck: <><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></>,
+    award: <><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></>,
+  };
+  return <svg {...props}>{paths[name]}</svg>;
+};
+
+// ============================================================
+// MOCK DATA
+// ============================================================
+const CREATIVE_BRIEF_DEFAULTS = {
+  aesthetic: "Quietly luxurious. Low light, conversation-first. Nothing precious.",
+  story: "Acme is renewing — we want them to feel seen, not sold. The dinner should read as 'we know what you're working on' rather than 'we're closing a deal.'",
+  audience: "VP+ engineering leaders. Skeptical of swag and stadium boxes. Read The Information, listen to Acquired. Allergic to anything that feels like a pitch.",
+  reference: "The Lost Bird Project dinners. Sister Ray's listening sessions. The Death & Co. private room.",
+};
+
+const CONCEPTS = [
+  {
+    id: "c1",
+    name: "The Insights Club",
+    tagline: "An off-the-record supper for people who shape products.",
+    moodWords: ["intimate", "editorial", "in-the-know"],
+    moodColor: "linear-gradient(135deg, #6D2E46, #4F1E32)",
+    venueArchetype: "Tucked-away private room. Old wood, soft lamps, no overhead lights.",
+    cuisineDirection: "Tasting menu with a story. Single-source ingredients. Chef does a 90-second intro.",
+    activityFlavor: "One 15-minute roundtable mid-meal: 'What's the one product decision you're still arguing about?' No slides, no recording.",
+    rationale: "Plays directly to the 'researcher / decision-maker' identity. Reads as a peer gathering, not a vendor dinner.",
+    venueFilter: { cuisines: ["American", "Contemporary American"], neighborhoods: ["Flatiron", "West Village"] },
+    initials: "IC",
+  },
+  {
+    id: "c2",
+    name: "Sprig Suites Series",
+    tagline: "A serialized hospitality moment — recurring, with a regular cast.",
+    moodWords: ["serialized", "house-style", "regular"],
+    moodColor: "linear-gradient(135deg, #A26769, #6D2E46)",
+    venueArchetype: "The same operator across cities. A 'house we always go to.' Walking-distance from the client's HQ.",
+    cuisineDirection: "Italian, deliberately consistent. Same opening course every time so people start to recognize it.",
+    activityFlavor: "A short, branded ritual at the start — a single pour of something specific, named after the series. Guests get a card with the recurring date so they expect the next one.",
+    rationale: "Builds longitudinal relationship equity. Acme starts to associate the cadence with Sprig, not the venue.",
+    venueFilter: { cuisines: ["Italian"], neighborhoods: ["Greenwich Village", "West Village"] },
+    initials: "SS",
+  },
+  {
+    id: "c3",
+    name: "The Signal Salon",
+    tagline: "A dinner that doubles as a field study.",
+    moodWords: ["studious", "playful", "field-research"],
+    moodColor: "linear-gradient(135deg, #C8553D, #6D2E46)",
+    venueArchetype: "A space with a strong point of view — chef's counter, open kitchen, or a room that's clearly someone's vision.",
+    cuisineDirection: "Steakhouse, but the unfashionable kind. Tableside service. One menu surprise per course.",
+    activityFlavor: "Each guest gets a 'fieldnote card' on arrival with one observation prompt ('What's surprised you about your customers this quarter?'). Notes are anonymized and emailed back to the group as a recap.",
+    rationale: "Leans hardest into the researcher identity. Highest signal for product/insight teams; less safe for purely commercial buyers.",
+    venueFilter: { cuisines: ["Steakhouse", "American"], neighborhoods: ["Midtown West", "Flatiron"] },
+    initials: "SS",
+  },
+];
+
+const SAMPLE_BRIEFS = [
+  "Book a 14-person dinner in Manhattan next Thursday for our Acme renewal team. Italian or steakhouse. ~$200 PP.",
+  "Plan a small-group customer roundtable in SoMa for 8 people, week of Nov 18. Quiet, conversation-friendly.",
+  "Set up a board dinner in Tribeca for 10 on Dec 3. Tasting menu OK. Wine pairing. Up to $400 PP.",
+];
+
+const VENUES = [
+  { id: "v1", name: "Gramercy Tavern", cuisine: "American", neighborhood: "Flatiron", capacity: "8–12 guests", price: "$180–220 PP", rating: 4.8, score: 94, vibe: "Upscale, Warm",
+    address: "42 E 20th St, New York, NY 10003",
+    reasons: [
+      "14-top private room confirmed for Thu",
+      "Your team booked Eleven Madison nearby — same operator group",
+      "Avg vendor reply <12h",
+    ],
+    initials: "GT" },
+  { id: "v2", name: "Carbone", cuisine: "Italian", neighborhood: "Greenwich Village", capacity: "12–16 guests", price: "$220–260 PP", rating: 4.7, score: 91, vibe: "Classic, Theatrical",
+    address: "181 Thompson St, New York, NY 10012",
+    reasons: [
+      "Italian — explicit brief match",
+      "3 prior Acme dinners booked here in 2025",
+      "Walking distance from Acme HQ",
+    ],
+    initials: "CB" },
+  { id: "v3", name: "Quality Meats", cuisine: "Steakhouse", neighborhood: "Midtown West", capacity: "10–16 guests", price: "$140–180 PP", rating: 4.6, score: 87, vibe: "Modern, Lively",
+    address: "57 W 58th St, New York, NY 10019",
+    reasons: [
+      "Steakhouse — explicit brief match",
+      "Best PP value in shortlist (~$160)",
+      "Private dining room ideal for renewals",
+    ],
+    initials: "QM" },
+  { id: "v4", name: "L'Artusi", cuisine: "Italian", neighborhood: "West Village", capacity: "10–14 guests", price: "$170–200 PP", rating: 4.7, score: 84, vibe: "Refined, Romantic",
+    address: "228 W 10th St, New York, NY 10014",
+    reasons: [
+      "Italian — explicit brief match",
+      "Strong cross-customer reliability score",
+      "Higher booking lead time (45+ days)",
+    ],
+    initials: "LA" },
+  { id: "v5", name: "The Modern", cuisine: "Contemporary American", neighborhood: "Midtown West", capacity: "8–12 guests", price: "$220–280 PP", rating: 4.7, score: 79, vibe: "Sophisticated, Art-Forward",
+    address: "9 W 53rd St, New York, NY 10019",
+    reasons: [
+      "Above stated budget — confirm before outreach",
+      "MoMA setting reads luxe to enterprise buyers",
+      "No prior bookings from your team",
+    ],
+    initials: "TM" },
+];
+
+const SUGGESTED_GUESTS = [
+  { id: "g1", name: "Rachel Park", title: "VP Engineering", company: "Acme Corp", reason: "Decision-maker on renewal · last met 8 weeks ago", crmScore: 92, suggested: true },
+  { id: "g2", name: "David Chen", title: "CTO", company: "Acme Corp", reason: "Champion · attended 2 prior dinners", crmScore: 88, suggested: true },
+  { id: "g3", name: "Maria Solana", title: "Director, Platform", company: "Acme Corp", reason: "Power user, evaluation lead", crmScore: 81, suggested: true },
+  { id: "g4", name: "James Wu", title: "Head of Eng Ops", company: "Acme Corp", reason: "New stakeholder added in last QBR", crmScore: 76, suggested: true },
+  { id: "g5", name: "Priya Natarajan", title: "Senior Engineer", company: "Acme Corp", reason: "Mentioned in last 3 deal notes", crmScore: 71, suggested: false },
+  { id: "g6", name: "Tom Reyes", title: "Account Executive", company: "Sprig", reason: "Deal owner · should attend", crmScore: null, suggested: true, internal: true },
+  { id: "g7", name: "Kon Huta", title: "GTM Engineer", company: "Sprig", reason: "Event owner · you", crmScore: null, suggested: true, internal: true },
+  { id: "g8", name: "Sarah Kim", title: "VP Marketing", company: "Sprig", reason: "Exec sponsor of renewal", crmScore: null, suggested: false, internal: true },
+];
+
+const TASKS_TEMPLATE = [
+  { id: "t1", title: "Confirm room hold with Gramercy Tavern", owner: "agent", time: "Done · 2h ago", done: true, phase: "booking" },
+  { id: "t2", title: "Send dietary intake form to attendees", owner: "agent", time: "Done · 2h ago", done: true, phase: "campaign" },
+  { id: "t3", title: "Approve 3-course prix fixe menu", owner: "you", time: "Tomorrow, 10:00 AM", done: false, phase: "campaign" },
+  { id: "t4", title: "Process $500 deposit (corporate AmEx)", owner: "you", time: "Tomorrow, 11:00 AM", done: false, phase: "billing" },
+  { id: "t5", title: "Send calendar invites with venue details", owner: "agent", time: "Mon, 9:00 AM", done: false, phase: "campaign" },
+  { id: "t6", title: "Confirm final headcount with venue", owner: "agent", time: "Tue, 9:00 AM", done: false, phase: "campaign" },
+  { id: "t7", title: "Send same-day arrival reminders", owner: "agent", time: "Thu, 12:00 PM", done: false, phase: "live" },
+  { id: "t8", title: "Day-of: monitor SMS thread w/ event mgr", owner: "agent", time: "Thu, 5:00 PM", done: false, phase: "live" },
+  { id: "t9", title: "Capture post-event feedback from attendees", owner: "agent", time: "Fri, 9:00 AM", done: false, phase: "post" },
+  { id: "t10", title: "Sync event outcome to HubSpot Acme deal", owner: "agent", time: "Fri, 9:30 AM", done: false, phase: "post" },
+];
+
+const ACTIVE_EVENTS = [
+  { name: "Acme Renewal Dinner", venue: "Gramercy Tavern", date: "Thu, Nov 14", attendees: 14, status: "Confirmed" },
+  { name: "Q4 Board Dinner", venue: "L'Artusi", date: "Tue, Dec 3", attendees: 10, status: "Awaiting menu" },
+  { name: "Northeast CSM Off-site", venue: "Beatrice Inn", date: "Mon, Dec 9", attendees: 22, status: "Sourcing" },
+  { name: "Customer Advisory Roundtable", venue: "—", date: "Wk of Dec 16", attendees: 8, status: "New brief" },
+];
+
+const PAST_EVENTS_FOR_ROI = [
+  { month: "Jul", events: 5, pipeline: 280, height: 35 },
+  { month: "Aug", events: 7, pipeline: 420, height: 52 },
+  { month: "Sep", events: 6, pipeline: 380, height: 47 },
+  { month: "Oct", events: 9, pipeline: 640, height: 80 },
+  { month: "Nov", events: 11, pipeline: 720, height: 90 },
+  { month: "Dec", events: 4, pipeline: 240, height: 30 },
+];
+
+// ============================================================
+// MAIN APP
+// ============================================================
+function App() {
+  const [view, setView] = useState("dashboard");
+  const [onboarded, setOnboarded] = useState(true); // start onboarded; user can rerun
+  const [onboardingStep, setOnboardingStep] = useState(0);
+  const [connectedTools, setConnectedTools] = useState({ gmail: false, calendar: false, hubspot: false, slack: false });
+
+  // Creative ideation state (NEW)
+  const [creativeBrief, setCreativeBrief] = useState(CREATIVE_BRIEF_DEFAULTS);
+  const [conceptState, setConceptState] = useState("idle"); // idle | thinking | done
+  const [chosenConcept, setChosenConcept] = useState(null);
+
+  // Brief / sourcing state
+  const [brief, setBrief] = useState("");
+  const [selectedVenues, setSelectedVenues] = useState([]);
+  const [sourcingState, setSourcingState] = useState("idle");
+
+  // Outreach state
+  const [outreachState, setOutreachState] = useState("draft");
+  const [activeThread, setActiveThread] = useState("v1");
+  const [confirmedVenue, setConfirmedVenue] = useState(null);
+
+  // Lead gen / guest list
+  const [selectedGuests, setSelectedGuests] = useState(SUGGESTED_GUESTS.filter(g => g.suggested).map(g => g.id));
+  const [rsvps, setRsvps] = useState({
+    g1: "yes", g2: "yes", g3: "maybe", g4: "yes", g6: "yes", g7: "yes",
+  });
+
+  // Tasks
+  const [tasks, setTasks] = useState(TASKS_TEMPLATE);
+
+  // Billing
+  const [depositPaid, setDepositPaid] = useState(false);
+  const [showDepositModal, setShowDepositModal] = useState(false);
+
+  // Day-of
+  const [livePhase, setLivePhase] = useState("pre"); // pre | active | wrap
+
+  // Post-event
+  const [feedbackRating, setFeedbackRating] = useState(0);
+  const [feedbackText, setFeedbackText] = useState("");
+  const [feedbackSubmitted, setFeedbackSubmitted] = useState(false);
+
+  // Settings
+  const [settings, setSettings] = useState({
+    autoSend: false,
+    autoFollowUp: true,
+    autoBilling: false,
+    crossLearning: true,
+  });
+  const [maxBudget, setMaxBudget] = useState(250);
+
+  // Brief → Sourcing
+  const handleBriefSubmit = () => {
+    if (!brief.trim()) return;
+    setView("sourcing");
+    setSourcingState("thinking");
+    setTimeout(() => setSourcingState("done"), 1800);
+  };
+
+  // Creative ideation handlers (NEW)
+  const handleCreativeBriefSubmit = () => {
+    setView("concepts");
+    setConceptState("thinking");
+    setTimeout(() => setConceptState("done"), 2000);
+  };
+
+  const handleConceptSelect = (conceptId) => {
+    const c = CONCEPTS.find(c => c.id === conceptId);
+    setChosenConcept(c);
+    // Pre-fill the operational brief based on the concept (natural phrasing)
+    const cuisineHint = c.venueFilter.cuisines.join(" or ");
+    setBrief(`Book a 14-person dinner for the Acme renewal team on Thursday, Nov 14. Concept: ${c.name}. ${cuisineHint} fits the direction. ${c.venueArchetype} Around $200 PP. Vibe: ${c.moodWords.join(", ")}.`);
+    setView("brief");
+  };
+
+  const toggleVenue = (id) => {
+    setSelectedVenues(prev =>
+      prev.includes(id)
+        ? prev.filter(v => v !== id)
+        : prev.length < 3 ? [...prev, id] : prev
+    );
+  };
+
+  const handleProceedToOutreach = () => {
+    if (selectedVenues.length === 0) return;
+    setView("outreach");
+    setOutreachState("draft");
+    setActiveThread(selectedVenues[0]);
+  };
+
+  const handleSendOutreach = () => {
+    setOutreachState("sending");
+    setTimeout(() => setOutreachState("sent"), 1500);
+  };
+
+  const handleConfirmVenue = (venueId) => {
+    setConfirmedVenue(venueId);
+    setView("guests");
+  };
+
+  const toggleTask = (id) => {
+    setTasks(tasks.map(t => t.id === id ? { ...t, done: !t.done } : t));
+  };
+
+  const toggleGuest = (id) => {
+    setSelectedGuests(prev => prev.includes(id) ? prev.filter(g => g !== id) : [...prev, id]);
+  };
+
+  const setRsvp = (id, val) => setRsvps(prev => ({ ...prev, [id]: prev[id] === val ? null : val }));
+
+  const handleDepositPay = () => {
+    setShowDepositModal(false);
+    setDepositPaid(true);
+    setTasks(tasks.map(t => t.id === "t4" ? { ...t, done: true, time: "Done · just now" } : t));
+  };
+
+  const handleSubmitFeedback = () => {
+    setFeedbackSubmitted(true);
+    setTasks(tasks.map(t => t.id === "t9" ? { ...t, done: true } : t));
+    setTimeout(() => {
+      setTasks(prev => prev.map(t => t.id === "t10" ? { ...t, done: true } : t));
+    }, 1200);
+  };
+
+  const reset = () => {
+    setView("dashboard");
+    setOnboarded(true);
+    setOnboardingStep(0);
+    setCreativeBrief(CREATIVE_BRIEF_DEFAULTS);
+    setConceptState("idle");
+    setChosenConcept(null);
+    setBrief("");
+    setSelectedVenues([]);
+    setSourcingState("idle");
+    setOutreachState("draft");
+    setConfirmedVenue(null);
+    setSelectedGuests(SUGGESTED_GUESTS.filter(g => g.suggested).map(g => g.id));
+    setRsvps({ g1: "yes", g2: "yes", g3: "maybe", g4: "yes", g6: "yes", g7: "yes" });
+    setTasks(TASKS_TEMPLATE);
+    setDepositPaid(false);
+    setLivePhase("pre");
+    setFeedbackRating(0);
+    setFeedbackText("");
+    setFeedbackSubmitted(false);
+  };
+
+  const startOnboarding = () => {
+    setOnboarded(false);
+    setOnboardingStep(0);
+    setConnectedTools({ gmail: false, calendar: false, hubspot: false, slack: false });
+  };
+
+  const stepIndex = (() => {
+    const map = { creative: 0, concepts: 1, brief: 2, sourcing: 3, outreach: 4, guests: 5, billing: 6, execution: 7, live: 8, post: 9 };
+    return map[view] ?? -1;
+  })();
+
+  if (!onboarded) {
+    return (
+      <Onboarding
+        step={onboardingStep}
+        setStep={setOnboardingStep}
+        connectedTools={connectedTools}
+        setConnectedTools={setConnectedTools}
+        onComplete={() => { setOnboarded(true); setView("dashboard"); }}
+      />
+    );
+  }
+
+  return (
+    <div className="app-shell">
+      <Sidebar view={view} setView={setView} reset={reset} startOnboarding={startOnboarding} />
+      <div className="main">
+        <TopBar view={view} />
+        {stepIndex >= 0 && (
+          <Stepper stepIndex={stepIndex} setView={setView} />
+        )}
+
+        {view === "dashboard" && <DashboardView setView={setView} />}
+        {view === "creative" && (
+          <CreativeBriefView creativeBrief={creativeBrief} setCreativeBrief={setCreativeBrief} onSubmit={handleCreativeBriefSubmit} />
+        )}
+        {view === "concepts" && (
+          <ConceptsView creativeBrief={creativeBrief} conceptState={conceptState} onSelect={handleConceptSelect} setView={setView} />
+        )}
+        {view === "brief" && <BriefView brief={brief} setBrief={setBrief} onSubmit={handleBriefSubmit} chosenConcept={chosenConcept} setView={setView} />}
+        {view === "sourcing" && (
+          <SourcingView brief={brief} sourcingState={sourcingState} selectedVenues={selectedVenues} toggleVenue={toggleVenue} onProceed={handleProceedToOutreach} setView={setView} chosenConcept={chosenConcept} />
+        )}
+        {view === "outreach" && (
+          <OutreachView selectedVenues={selectedVenues} activeThread={activeThread} setActiveThread={setActiveThread} outreachState={outreachState} onSend={handleSendOutreach} onConfirm={handleConfirmVenue} chosenConcept={chosenConcept} />
+        )}
+        {view === "guests" && (
+          <GuestsView selectedGuests={selectedGuests} toggleGuest={toggleGuest} rsvps={rsvps} setRsvp={setRsvp} setView={setView} />
+        )}
+        {view === "billing" && (
+          <BillingView depositPaid={depositPaid} setShowDepositModal={setShowDepositModal} setView={setView} />
+        )}
+        {view === "execution" && (
+          <ExecutionView confirmedVenue={confirmedVenue || "v1"} tasks={tasks} toggleTask={toggleTask} setView={setView} depositPaid={depositPaid} />
+        )}
+        {view === "live" && (
+          <LiveEventView livePhase={livePhase} setLivePhase={setLivePhase} setView={setView} />
+        )}
+        {view === "post" && (
+          <PostEventView feedbackRating={feedbackRating} setFeedbackRating={setFeedbackRating} feedbackText={feedbackText} setFeedbackText={setFeedbackText} feedbackSubmitted={feedbackSubmitted} onSubmit={handleSubmitFeedback} setView={setView} chosenConcept={chosenConcept} />
+        )}
+        {view === "inbox" && <InboxView />}
+        {view === "calendar" && <CalendarView />}
+        {view === "roi" && <RoiView />}
+        {view === "settings" && <SettingsView settings={settings} setSettings={setSettings} maxBudget={maxBudget} setMaxBudget={setMaxBudget} />}
+      </div>
+
+      {showDepositModal && (
+        <DepositModal onClose={() => setShowDepositModal(false)} onPay={handleDepositPay} />
+      )}
+      <DemoBanner />
+    </div>
+  );
+}
+
+// ============================================================
+// ONBOARDING
+// ============================================================
+function Onboarding({ step, setStep, connectedTools, setConnectedTools, onComplete }) {
+  const totalSteps = 4;
+
+  const toolList = [
+    { key: "gmail", name: "Gmail", desc: "So Reception can read vendor replies and send outreach as you", initials: "G", bg: "#EA4335" },
+    { key: "calendar", name: "Google Calendar", desc: "To coordinate timing and share invites", initials: "C", bg: "#4285F4" },
+    { key: "hubspot", name: "HubSpot", desc: "To link events to deals and pipeline", initials: "H", bg: "#FF7A59" },
+    { key: "slack", name: "Slack", desc: "For in-channel notifications and approvals", initials: "S", bg: "#4A154B" },
+  ];
+
+  const allConnected = Object.values(connectedTools).every(Boolean);
+
+  const renderStep = () => {
+    if (step === 0) return (
+      <>
+        <div className="onboarding-eyebrow">Welcome</div>
+        <h2 className="onboarding-title">Let's set up Reception for your team.</h2>
+        <p className="onboarding-sub">Three quick steps: connect your tools, tell us about your team, and we'll backfill your event history. Takes about 4 minutes.</p>
+        <div style={{ background: "var(--cream-soft)", border: "1px solid var(--line)", borderRadius: 8, padding: 16, marginBottom: 24 }}>
+          <div style={{ display: "flex", gap: 12, marginBottom: 12 }}>
+            <Icon name="shieldCheck" size={20} color="var(--berry)" />
+            <div>
+              <div style={{ fontWeight: 600, fontSize: 13 }}>Read-broad, write-narrow</div>
+              <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>We read your mailbox, calendar, and CRM to make the agent useful. Write actions (sending, paying) always require explicit approval.</div>
+            </div>
+          </div>
+        </div>
+        <button className="btn btn-primary" style={{ width: "100%", justifyContent: "center", padding: "12px" }} onClick={() => setStep(1)}>
+          Get started <Icon name="arrowRight" size={14} />
+        </button>
+      </>
+    );
+
+    if (step === 1) return (
+      <>
+        <div className="onboarding-eyebrow">Step 02 · Connect tools</div>
+        <h2 className="onboarding-title">Plug Reception into where you work.</h2>
+        <p className="onboarding-sub">Each tool unlocks a part of the agent. You can connect more later.</p>
+        {toolList.map(t => (
+          <div key={t.key} className={`connect-row ${connectedTools[t.key] ? "connected" : ""}`}>
+            <div className="connect-row-left">
+              <div className="connect-icon" style={{ background: t.bg, color: "white" }}>{t.initials}</div>
+              <div>
+                <div className="connect-name">{t.name}</div>
+                <div className="connect-desc">{t.desc}</div>
+              </div>
+            </div>
+            {connectedTools[t.key] ? (
+              <span className="pill pill-green"><Icon name="check" size={9} />Connected</span>
+            ) : (
+              <button className="btn btn-secondary btn-sm" onClick={() => setConnectedTools({ ...connectedTools, [t.key]: true })}>
+                Connect
+              </button>
+            )}
+          </div>
+        ))}
+        <div style={{ display: "flex", gap: 8, marginTop: 24 }}>
+          <button className="btn btn-secondary" onClick={() => setStep(0)}><Icon name="chevronLeft" size={14} />Back</button>
+          <button className="btn btn-primary" style={{ flex: 1, justifyContent: "center" }} disabled={!allConnected} onClick={() => setStep(2)}>
+            Continue <Icon name="arrowRight" size={14} />
+          </button>
+        </div>
+        {!allConnected && (
+          <div style={{ textAlign: "center", marginTop: 12, fontSize: 12, color: "var(--muted)" }}>
+            <button className="btn btn-ghost btn-sm" onClick={() => setStep(2)}>Skip — connect later</button>
+          </div>
+        )}
+      </>
+    );
+
+    if (step === 2) return (
+      <>
+        <div className="onboarding-eyebrow">Step 03 · Brand voice</div>
+        <h2 className="onboarding-title">Tell Reception how to sound.</h2>
+        <p className="onboarding-sub">The agent uses this to draft outreach in your voice — friendly, formal, or anywhere in between.</p>
+        <div className="form-row">
+          <label className="form-label">Company name</label>
+          <input className="form-input" defaultValue="Sprig" />
+        </div>
+        <div className="form-row">
+          <label className="form-label">Sender persona</label>
+          <select className="form-select" defaultValue="reception">
+            <option value="reception">Reception, on behalf of [your name]</option>
+            <option value="user">Your name directly</option>
+            <option value="team">Team alias</option>
+          </select>
+        </div>
+        <div className="form-row">
+          <label className="form-label">Tone</label>
+          <select className="form-select" defaultValue="warm">
+            <option value="warm">Warm and conversational</option>
+            <option value="formal">Polished and formal</option>
+            <option value="casual">Casual and direct</option>
+          </select>
+        </div>
+        <div className="form-row">
+          <label className="form-label">Sample line that should sound like you</label>
+          <textarea className="form-textarea" defaultValue="We'd love to host the Acme team for a working dinner next Thursday — looking for somewhere relaxed but worth showing up for."></textarea>
+        </div>
+        <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
+          <button className="btn btn-secondary" onClick={() => setStep(1)}><Icon name="chevronLeft" size={14} />Back</button>
+          <button className="btn btn-primary" style={{ flex: 1, justifyContent: "center" }} onClick={() => setStep(3)}>
+            Continue <Icon name="arrowRight" size={14} />
+          </button>
+        </div>
+      </>
+    );
+
+    if (step === 3) return (
+      <>
+        <div className="onboarding-eyebrow">Step 04 · Backfill</div>
+        <h2 className="onboarding-title">We're learning from your past events.</h2>
+        <p className="onboarding-sub">Reception is reading the last 12 months of your inbox and calendar to understand your team's preferences. This is the basis of the "Learns You" capability.</p>
+
+        <div style={{ marginTop: 20 }}>
+          {[
+            { label: "Scanned 4,218 emails", value: "Found 47 past restaurant inquiries", done: true },
+            { label: "Read 18 months of calendar", value: "Identified 31 client dinners and 12 team off-sites", done: true },
+            { label: "Connected to HubSpot deals", value: "Linked 26 events to opportunity records", done: true },
+            { label: "Built preference model", value: "Top cuisines: Italian, American · Top neighborhoods: Flatiron, SoMa", done: true },
+          ].map((row, i) => (
+            <div key={i} className="fade-up" style={{ animationDelay: `${i * 200}ms`, display: "flex", alignItems: "flex-start", gap: 10, padding: "10px 0", borderBottom: i < 3 ? "1px solid var(--line-soft)" : "none" }}>
+              <div style={{ width: 18, height: 18, borderRadius: "50%", background: "var(--green)", color: "white", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, marginTop: 2 }}>
+                <Icon name="check" size={11} />
+              </div>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: 13, fontWeight: 500 }}>{row.label}</div>
+                <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>{row.value}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="ai-summary" style={{ marginTop: 20 }}>
+          <div className="ai-summary-label"><Icon name="sparkle" size={12} color="var(--berry)" />Reception is ready</div>
+          <div style={{ fontSize: 13 }}>
+            We'll use these signals to rank venue suggestions, draft outreach, and remember what your team has booked before. Recommendations get measurably better after 5+ events run on Reception.
+          </div>
+        </div>
+
+        <button className="btn btn-primary" style={{ width: "100%", justifyContent: "center", padding: "12px", marginTop: 20 }} onClick={onComplete}>
+          Enter workspace <Icon name="arrowRight" size={14} />
+        </button>
+      </>
+    );
+
+    return null;
+  };
+
+  return (
+    <div className="onboarding-bg">
+      <div className="onboarding-card fade-up">
+        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 24 }}>
+          <div className="logo-mark" style={{ background: "var(--berry)", color: "var(--cream)" }}>R</div>
+          <div style={{ fontFamily: "Cormorant Garamond, serif", fontSize: 22, fontWeight: 600, color: "var(--ink)" }}>Reception</div>
+        </div>
+        <div className="onboarding-progress">
+          {[...Array(totalSteps)].map((_, i) => (
+            <div key={i} className={`onboarding-progress-bar ${i <= step ? "done" : ""}`}></div>
+          ))}
+        </div>
+        {renderStep()}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// SIDEBAR
+// ============================================================
+function Sidebar({ view, setView, reset, startOnboarding }) {
+  const isWorkspace = ["dashboard"].includes(view);
+  const isFlow = ["creative", "concepts", "brief", "sourcing", "outreach", "guests", "billing", "execution", "live", "post"].includes(view);
+  const isTools = ["inbox", "calendar", "roi", "settings"].includes(view);
+
+  return (
+    <aside className="sidebar">
+      <div className="logo">
+        <div className="logo-mark">R</div>
+        <div className="logo-text">Reception</div>
+      </div>
+
+      <div className="nav-group">
+        <div className="nav-label">Workspace</div>
+        <button className={`nav-item ${view === "dashboard" ? "active" : ""}`} onClick={() => setView("dashboard")}>
+          <Icon name="home" size={15} />Dashboard
+        </button>
+        <button className={`nav-item ${view === "creative" || view === "concepts" ? "active" : ""}`} onClick={() => setView("creative")}>
+          <Icon name="sparkle" size={15} />New event
+        </button>
+      </div>
+
+      <div className="nav-group">
+        <div className="nav-label">Active events</div>
+        <button className={`nav-item ${isFlow ? "active" : ""}`} onClick={() => setView("execution")}>
+          <span className="dot"></span>
+          <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Acme Renewal Dinner</span>
+          <span className="count">3</span>
+        </button>
+        <button className="nav-item">
+          <span className="dot"></span>
+          <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Q4 Board Dinner</span>
+          <span className="count">5</span>
+        </button>
+      </div>
+
+      <div className="nav-group">
+        <div className="nav-label">Tools</div>
+        <button className={`nav-item ${view === "inbox" ? "active" : ""}`} onClick={() => setView("inbox")}>
+          <Icon name="inbox" size={15} />Vendor inbox<span className="count">7</span>
+        </button>
+        <button className={`nav-item ${view === "calendar" ? "active" : ""}`} onClick={() => setView("calendar")}>
+          <Icon name="calendar" size={15} />Calendar
+        </button>
+        <button className={`nav-item ${view === "roi" ? "active" : ""}`} onClick={() => setView("roi")}>
+          <Icon name="chart" size={15} />ROI
+        </button>
+        <button className={`nav-item ${view === "settings" ? "active" : ""}`} onClick={() => setView("settings")}>
+          <Icon name="settings" size={15} />Settings
+        </button>
+      </div>
+
+      <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 6 }}>
+        <button className="reset-btn" onClick={startOnboarding}>
+          <Icon name="sparkle" size={12} />Replay onboarding
+        </button>
+        <button className="reset-btn" onClick={reset}>
+          <Icon name="refresh" size={12} />Reset demo
+        </button>
+      </div>
+    </aside>
+  );
+}
+
+// ============================================================
+// TOP BAR
+// ============================================================
+function TopBar({ view }) {
+  const titles = {
+    dashboard: "Dashboard",
+    creative: "Creative brief",
+    concepts: "Concept directions",
+    brief: "Operational brief",
+    sourcing: "Venue shortlist",
+    outreach: "Vendor outreach",
+    guests: "Guest list",
+    billing: "Billing & deposit",
+    execution: "Event execution",
+    live: "Day-of · Live mode",
+    post: "Post-event",
+    inbox: "Vendor inbox",
+    calendar: "Calendar",
+    roi: "ROI",
+    settings: "Settings",
+  };
+  return (
+    <div className="top-bar">
+      <div className="breadcrumb">
+        <span>Workspace</span>
+        <span className="sep">/</span>
+        <span className="current">{titles[view]}</span>
+      </div>
+      <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+        <button className="btn btn-ghost"><Icon name="bell" size={15} /></button>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 8px", background: "var(--cream-soft)", borderRadius: 6 }}>
+          <div style={{ width: 24, height: 24, borderRadius: "50%", background: "var(--berry)", color: "var(--cream)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 600 }}>K</div>
+          <span style={{ fontSize: 12, fontWeight: 500 }}>Kon Huta</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// STEPPER
+// ============================================================
+function Stepper({ stepIndex, setView }) {
+  const steps = [
+    { id: "creative", label: "Creative", view: "creative" },
+    { id: "concepts", label: "Concepts", view: "concepts" },
+    { id: "brief", label: "Brief", view: "brief" },
+    { id: "sourcing", label: "Sourcing", view: "sourcing" },
+    { id: "outreach", label: "Outreach", view: "outreach" },
+    { id: "guests", label: "Guests", view: "guests" },
+    { id: "billing", label: "Deposit", view: "billing" },
+    { id: "execution", label: "Execute", view: "execution" },
+    { id: "live", label: "Day-of", view: "live" },
+    { id: "post", label: "Post-event", view: "post" },
+  ];
+  return (
+    <div className="stepper">
+      {steps.map((step, i) => (
+        <React.Fragment key={step.id}>
+          <button
+            className={`step ${i === stepIndex ? "active" : ""} ${i < stepIndex ? "done" : ""}`}
+            onClick={() => setView(step.view)}
+          >
+            <span className="num">{i < stepIndex ? <Icon name="check" size={11} /> : i + 1}</span>
+            {step.label}
+          </button>
+          {i < steps.length - 1 && <span className="step-divider"></span>}
+        </React.Fragment>
+      ))}
+    </div>
+  );
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function DashboardView({ setView }) {
+  return (
+    <div className="fade-up">
+      <div className="page-header">
+        <div className="page-eyebrow">Workspace overview</div>
+        <h1 className="page-title">Welcome back, Kon.</h1>
+        <p className="page-subtitle">You have 4 events in flight. Reception is handling 7 outstanding tasks; 3 need your input today.</p>
+      </div>
+
+      <div className="stat-row">
+        <DashStat label="Events this quarter" value="18" trend="+5 vs Q3" />
+        <DashStat label="Pipeline influenced" value="$2.4M" trend="+38% YoY" />
+        <DashStat label="Hours saved" value="156" trend="≈ $22K ops cost" />
+        <DashStat label="Avg vendor reply" value="9.2 hrs" trend="−63% vs baseline" />
+      </div>
+
+      <div style={{ padding: "24px 32px", display: "grid", gridTemplateColumns: "1.6fr 1fr", gap: 16 }}>
+        <div className="panel">
+          <div className="panel-header">
+            <div className="panel-title">Active events</div>
+            <button className="btn btn-primary btn-sm" onClick={() => setView("creative")}><Icon name="plus" size={12} />New event</button>
+          </div>
+          <div>
+            {ACTIVE_EVENTS.map((e, i) => (
+              <div key={i} style={{ padding: "14px 18px", borderBottom: i < ACTIVE_EVENTS.length - 1 ? "1px solid var(--line-soft)" : "none", display: "grid", gridTemplateColumns: "2fr 1.5fr 1fr 1.1fr 30px", gap: 12, alignItems: "center", cursor: "pointer" }} onClick={() => i === 0 ? setView("execution") : null}>
+                <div>
+                  <div style={{ fontWeight: 600, fontSize: 13 }}>{e.name}</div>
+                  <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 2 }}>{e.attendees} attendees</div>
+                </div>
+                <div style={{ fontSize: 12, color: "var(--ink)" }}>{e.venue}</div>
+                <div style={{ fontSize: 12, color: "var(--muted)" }}>{e.date}</div>
+                <div>
+                  {e.status === "Confirmed" && <span className="pill pill-green"><Icon name="check" size={9} />{e.status}</span>}
+                  {e.status === "Awaiting menu" && <span className="pill pill-warning">{e.status}</span>}
+                  {e.status === "Sourcing" && <span className="pill pill-rose">{e.status}</span>}
+                  {e.status === "New brief" && <span className="pill pill-cream">{e.status}</span>}
+                </div>
+                <Icon name="chevronRight" size={14} color="var(--muted)" />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="panel">
+          <div className="panel-header">
+            <div className="panel-title">Needs your input</div>
+            <span className="pill pill-warning">3</span>
+          </div>
+          <div>
+            {[
+              { title: "Approve prix-fixe menu", event: "Acme Renewal Dinner", time: "Today", view: "execution" },
+              { title: "Choose between 2 venue replies", event: "Q4 Board Dinner", time: "Today", view: "outreach" },
+              { title: "Confirm budget cap", event: "CSM Off-site", time: "Tomorrow", view: "settings" },
+            ].map((item, i) => (
+              <div key={i} style={{ padding: "12px 18px", borderBottom: i < 2 ? "1px solid var(--line-soft)" : "none", display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer" }} onClick={() => setView(item.view)}>
+                <div>
+                  <div style={{ fontSize: 13, fontWeight: 500 }}>{item.title}</div>
+                  <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 2 }}>{item.event} · {item.time}</div>
+                </div>
+                <Icon name="chevronRight" size={14} color="var(--muted)" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div style={{ padding: "0 32px 32px" }}>
+        <div className="panel">
+          <div className="panel-header">
+            <div className="panel-title">Agent activity (last 24h)</div>
+            <span className="pill pill-info">23 actions</span>
+          </div>
+          <div style={{ padding: "0" }}>
+            <div className="timeline">
+              <div className="timeline-line"></div>
+              <TimelineItem title="Sent 3 venue inquiries for CSM Off-site" time="14m ago" green />
+              <TimelineItem title="Parsed reply from Beatrice Inn — added to Q4 Board shortlist" time="1h ago" green />
+              <TimelineItem title="Followed up with L'Artusi at 36h SLA gate" time="2h ago" green />
+              <TimelineItem title="Synced Acme Renewal Dinner to HubSpot deal · $480K" time="3h ago" green />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DashStat({ label, value, trend }) {
+  return (
+    <div className="stat-card">
+      <div className="stat-label">{label}</div>
+      <div className="stat-value">{value}</div>
+      {trend && <div className="stat-trend">{trend}</div>}
+    </div>
+  );
+}
+
+// ============================================================
+// CREATIVE BRIEF (NEW — Step 01)
+// ============================================================
+function CreativeBriefView({ creativeBrief, setCreativeBrief, onSubmit }) {
+  const update = (k, v) => setCreativeBrief({ ...creativeBrief, [k]: v });
+  const filled = creativeBrief.aesthetic && creativeBrief.story && creativeBrief.audience;
+
+  return (
+    <div className="fade-up" style={{ maxWidth: 920, margin: "0 auto", padding: "48px 32px", width: "100%" }}>
+      <div style={{ marginBottom: 24 }}>
+        <div className="page-eyebrow">Step 01 · Creative brief</div>
+        <h1 className="page-title">What should this event feel like?</h1>
+        <p className="page-subtitle">Reception's creative agent shapes the whole event around your answers — the venue, the vendor outreach, the menu direction, the small rituals. Tell it what you'd tell a creative director.</p>
+      </div>
+
+      <div className="panel">
+        <div className="panel-body" style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+          <div>
+            <label className="form-label" style={{ fontSize: 13, color: "var(--ink)", marginBottom: 4, fontWeight: 600 }}>Aesthetic vibe</label>
+            <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 8 }}>The atmosphere, the lighting, the room temperature in your head.</div>
+            <textarea
+              className="form-textarea"
+              value={creativeBrief.aesthetic}
+              onChange={(e) => update("aesthetic", e.target.value)}
+              placeholder="e.g., Quietly luxurious. Low light, conversation-first. Nothing precious."
+              style={{ minHeight: 60 }}
+            />
+          </div>
+
+          <div>
+            <label className="form-label" style={{ fontSize: 13, color: "var(--ink)", marginBottom: 4, fontWeight: 600 }}>Storytelling goal</label>
+            <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 8 }}>What should guests walk away thinking? About you, about each other, about the work?</div>
+            <textarea
+              className="form-textarea"
+              value={creativeBrief.story}
+              onChange={(e) => update("story", e.target.value)}
+              placeholder="e.g., We want them to feel seen, not sold. Like 'we know what you're working on.'"
+              style={{ minHeight: 60 }}
+            />
+          </div>
+
+          <div>
+            <label className="form-label" style={{ fontSize: 13, color: "var(--ink)", marginBottom: 4, fontWeight: 600 }}>Audience persona</label>
+            <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 8 }}>Who's at the table, what they read, what they roll their eyes at.</div>
+            <textarea
+              className="form-textarea"
+              value={creativeBrief.audience}
+              onChange={(e) => update("audience", e.target.value)}
+              placeholder="e.g., VP+ engineering leaders. Skeptical of swag. Allergic to anything that feels like a pitch."
+              style={{ minHeight: 60 }}
+            />
+          </div>
+
+          <div>
+            <label className="form-label" style={{ fontSize: 13, color: "var(--ink)", marginBottom: 4, fontWeight: 600 }}>Reference brand or event you love</label>
+            <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 8 }}>Optional but powerful. A brand, a recurring dinner series, a specific room.</div>
+            <textarea
+              className="form-textarea"
+              value={creativeBrief.reference}
+              onChange={(e) => update("reference", e.target.value)}
+              placeholder="e.g., The Lost Bird Project dinners. Death & Co.'s private room."
+              style={{ minHeight: 50 }}
+            />
+          </div>
+        </div>
+      </div>
+
+      <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: 18 }}>
+        <button className="btn btn-secondary"><Icon name="file" size={13} />Save as template</button>
+        <button className="btn btn-primary" onClick={onSubmit} disabled={!filled}>
+          <Icon name="sparkle" size={13} />Generate concept directions
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// CONCEPTS (NEW — Step 02)
+// ============================================================
+function ConceptsView({ creativeBrief, conceptState, onSelect, setView }) {
+  return (
+    <div className="fade-up">
+      <div className="page-header">
+        <div className="page-eyebrow">Step 02 · Concepts</div>
+        <h1 className="page-title">
+          {conceptState === "thinking" ? "Drafting creative directions…" : "Three concepts. Pick one."}
+        </h1>
+        <p className="page-subtitle">
+          {conceptState === "thinking"
+            ? "Reading your creative brief, scanning your team's past event signals, and drafting three directions that lean into different parts of the answer."
+            : "Each direction sets the venue archetype, food/activity flavor, and outreach tone. Whichever you pick becomes the spine of the rest of the plan."}
+        </p>
+      </div>
+
+      <div style={{ padding: "0 32px 16px" }}>
+        <div className="ai-summary">
+          <div className="ai-summary-label">
+            <Icon name="sparkle" size={12} color="var(--berry)" />Reading your brief
+          </div>
+          <div style={{ fontSize: 12, color: "var(--ink)", lineHeight: 1.55 }}>
+            <strong>Vibe:</strong> {creativeBrief.aesthetic.split(".")[0]}. <strong>Story:</strong> {creativeBrief.story.split(".")[0]}. <strong>Audience:</strong> {creativeBrief.audience.split(".")[0]}.
+          </div>
+        </div>
+      </div>
+
+      {conceptState === "thinking" ? (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16, padding: "0 32px 32px" }}>
+          {[1, 2, 3].map(i => (
+            <div key={i} className="panel" style={{ padding: 0, overflow: "hidden" }}>
+              <div className="shimmer" style={{ height: 100, borderRadius: 0 }}></div>
+              <div style={{ padding: 18 }}>
+                <div className="shimmer" style={{ height: 22, marginBottom: 10 }}></div>
+                <div className="shimmer" style={{ height: 12, marginBottom: 6 }}></div>
+                <div className="shimmer" style={{ height: 12, width: "70%" }}></div>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16, padding: "0 32px 24px" }}>
+          {CONCEPTS.map((c, i) => (
+            <div
+              key={c.id}
+              className="panel fade-up"
+              style={{ animationDelay: `${i * 100}ms`, padding: 0, display: "flex", flexDirection: "column", cursor: "pointer", overflow: "hidden", transition: "transform 0.2s ease, box-shadow 0.2s ease" }}
+              onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-3px)"; e.currentTarget.style.boxShadow = "0 8px 24px rgba(109, 46, 70, 0.12)"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.boxShadow = "none"; }}
+              onClick={() => onSelect(c.id)}
+            >
+              {/* Concept header — gradient + name */}
+              <div style={{
+                background: c.moodColor,
+                color: "var(--cream)",
+                padding: "22px 20px",
+                position: "relative",
+                minHeight: 110,
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "flex-end",
+              }}>
+                <div style={{ position: "absolute", inset: 0, opacity: 0.15, backgroundImage: "radial-gradient(circle at 30% 30%, rgba(255,255,255,0.4) 0%, transparent 30%), radial-gradient(circle at 70% 70%, rgba(255,255,255,0.3) 0%, transparent 30%)" }}></div>
+                <div style={{ position: "relative", zIndex: 1 }}>
+                  <div style={{ fontFamily: "Cormorant Garamond, serif", fontSize: 9, letterSpacing: "0.18em", textTransform: "uppercase", opacity: 0.75, marginBottom: 4 }}>Concept Direction</div>
+                  <div style={{ fontFamily: "Cormorant Garamond, serif", fontSize: 26, fontWeight: 600, lineHeight: 1.1 }}>{c.name}</div>
+                </div>
+              </div>
+
+              <div style={{ padding: 18, display: "flex", flexDirection: "column", gap: 14, flex: 1 }}>
+                <div style={{ fontFamily: "Cormorant Garamond, serif", fontStyle: "italic", fontSize: 16, color: "var(--ink)", lineHeight: 1.35 }}>
+                  "{c.tagline}"
+                </div>
+
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+                  {c.moodWords.map(w => (
+                    <span key={w} className="pill pill-cream" style={{ textTransform: "lowercase", letterSpacing: "0.02em" }}>{w}</span>
+                  ))}
+                </div>
+
+                <div style={{ borderTop: "1px solid var(--line-soft)", paddingTop: 12, display: "flex", flexDirection: "column", gap: 10 }}>
+                  <ConceptDetailRow label="Venue archetype" value={c.venueArchetype} />
+                  <ConceptDetailRow label="Food direction" value={c.cuisineDirection} />
+                  <ConceptDetailRow label="Activity flavor" value={c.activityFlavor} />
+                </div>
+
+                <div style={{ marginTop: "auto", paddingTop: 12, borderTop: "1px solid var(--line-soft)", fontSize: 11, color: "var(--muted)", fontStyle: "italic", lineHeight: 1.45 }}>
+                  <strong style={{ color: "var(--rose)", fontStyle: "normal", textTransform: "uppercase", letterSpacing: "0.06em", fontSize: 10 }}>Why this</strong>
+                  <div style={{ marginTop: 4 }}>{c.rationale}</div>
+                </div>
+
+                <button className="btn btn-primary" style={{ marginTop: 4, justifyContent: "center" }} onClick={(e) => { e.stopPropagation(); onSelect(c.id); }}>
+                  Use this concept <Icon name="arrowRight" size={13} />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {conceptState === "done" && (
+        <div style={{ position: "sticky", bottom: 0, background: "var(--paper)", borderTop: "1px solid var(--line)", padding: "14px 32px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ fontSize: 13, color: "var(--muted)" }}>
+            Concepts shape the booking. Refine the brief if none feel right.
+          </div>
+          <button className="btn btn-secondary" onClick={() => setView("creative")}>
+            <Icon name="chevronLeft" size={13} />Refine creative brief
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ConceptDetailRow({ label, value }) {
+  return (
+    <div>
+      <div style={{ fontSize: 10, color: "var(--rose)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 3 }}>{label}</div>
+      <div style={{ fontSize: 12, color: "var(--ink)", lineHeight: 1.45 }}>{value}</div>
+    </div>
+  );
+}
+
+// ============================================================
+// CONCEPT BADGE — shown on downstream views when a concept is chosen
+// ============================================================
+function ConceptBadge({ concept, compact }) {
+  if (!concept) return null;
+  if (compact) {
+    return (
+      <span style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 5,
+        fontSize: 10,
+        fontWeight: 600,
+        color: "var(--berry)",
+        background: "var(--cream-soft)",
+        border: "1px solid var(--rose-soft)",
+        padding: "2px 6px",
+        borderRadius: 4,
+        fontFamily: "Cormorant Garamond, serif",
+        fontStyle: "italic",
+        letterSpacing: "0.01em",
+      }}>
+        <Icon name="sparkle" size={9} color="var(--berry)" />
+        {concept.name}
+      </span>
+    );
+  }
+  return (
+    <div style={{
+      background: concept.moodColor,
+      color: "var(--cream)",
+      padding: "10px 16px",
+      borderRadius: 8,
+      display: "flex",
+      alignItems: "center",
+      gap: 12,
+      fontSize: 12,
+    }}>
+      <Icon name="sparkle" size={14} color="var(--cream)" />
+      <div>
+        <div style={{ fontFamily: "Cormorant Garamond, serif", fontSize: 9, letterSpacing: "0.14em", textTransform: "uppercase", opacity: 0.75 }}>Concept</div>
+        <div style={{ fontFamily: "Cormorant Garamond, serif", fontSize: 17, fontWeight: 600, lineHeight: 1.1 }}>{concept.name}</div>
+      </div>
+      <div style={{ marginLeft: "auto", fontStyle: "italic", opacity: 0.85, maxWidth: 320, textAlign: "right" }}>
+        "{concept.tagline}"
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// BRIEF
+// ============================================================
+function BriefView({ brief, setBrief, onSubmit, chosenConcept, setView }) {
+  const handleKey = (e) => {
+    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) onSubmit();
+  };
+
+  return (
+    <div className="brief-area fade-up">
+      <div style={{ marginBottom: 24 }}>
+        <div className="page-eyebrow">Step 03 · Operational brief</div>
+        <h1 className="page-title">{chosenConcept ? "We've drafted a brief in that direction." : "What can Reception book for you?"}</h1>
+        <p className="page-subtitle">
+          {chosenConcept
+            ? "Edit anything that's not quite right. Reception will use this — plus the concept above — to filter the venue search and shape the outreach."
+            : "Type a request the way you'd ask a colleague. Reception extracts dates, headcount, location, budget, and vibe — and asks only what it can't infer."}
+        </p>
+      </div>
+
+      {chosenConcept && (
+        <div style={{ marginBottom: 20 }}>
+          <ConceptBadge concept={chosenConcept} />
+        </div>
+      )}
+
+      <div className="brief-input-wrap">
+        <textarea
+          className="brief-input"
+          placeholder="e.g., Book a 14-person dinner in Manhattan next Thursday for our Acme renewal team. Italian or steakhouse, around $200 per person."
+          value={brief}
+          onChange={(e) => setBrief(e.target.value)}
+          onKeyDown={handleKey}
+          autoFocus
+        />
+        <div className="brief-actions">
+          <span className="brief-hint">Press ⌘ + Enter to source</span>
+          <div style={{ display: "flex", gap: 8 }}>
+            {chosenConcept && setView && (
+              <button className="btn btn-secondary" onClick={() => setView("concepts")}>
+                <Icon name="chevronLeft" size={13} />Change concept
+              </button>
+            )}
+            <button className="btn btn-secondary"><Icon name="file" size={13} />Attach context</button>
+            <button className="btn btn-primary" onClick={onSubmit} disabled={!brief.trim()}>
+              <Icon name="sparkle" size={13} />Source venues
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {!chosenConcept && (
+        <div style={{ marginTop: 36 }}>
+          <div className="section-label" style={{ marginBottom: 12 }}>Or try a sample brief</div>
+          <div className="chips">
+            {SAMPLE_BRIEFS.map((s, i) => (
+              <button key={i} className="chip" onClick={() => setBrief(s)}>{s}</button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div style={{ marginTop: 48, display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16 }}>
+        {[
+          { label: "Avg time saved", value: "9.2 hrs", sub: "per event vs. baseline" },
+          { label: "Vendor reply rate", value: "67%", sub: "within 24h" },
+          { label: "Top-3 hit rate", value: "74%", sub: "after 10+ events" },
+        ].map((s, i) => (
+          <div key={i} className="panel" style={{ padding: 18 }}>
+            <div className="stat-label">{s.label}</div>
+            <div className="stat-value">{s.value}</div>
+            <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 4 }}>{s.sub}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// SOURCING
+// ============================================================
+function SourcingView({ brief, sourcingState, selectedVenues, toggleVenue, onProceed, setView, chosenConcept }) {
+  // When a concept is chosen, filter and re-rank venues to align with the concept
+  const conceptVenues = chosenConcept
+    ? (() => {
+        const cuisines = chosenConcept.venueFilter.cuisines;
+        const neighborhoods = chosenConcept.venueFilter.neighborhoods;
+        const matches = VENUES.filter(v => cuisines.some(c => v.cuisine.includes(c)) || neighborhoods.includes(v.neighborhood));
+        const others = VENUES.filter(v => !matches.includes(v));
+        return [...matches, ...others];
+      })()
+    : VENUES;
+
+  return (
+    <div className="fade-up" style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+      <div className="page-header">
+        <div className="page-eyebrow">Step 04 · Sourcing</div>
+        <h1 className="page-title">
+          {sourcingState === "thinking" ? "Searching across 4,200 venues…" : chosenConcept ? `5 venues that fit ${chosenConcept.name}` : "5 venues match your brief"}
+        </h1>
+        <p className="page-subtitle">
+          {sourcingState === "thinking"
+            ? "Cross-referencing OpenTable, SevenRooms, Tripleseat, and direct sites. Filtering on capacity, cuisine, neighborhood, and your prior event history."
+            : chosenConcept
+              ? "Ranked by concept fit first, then by your team's historical preferences. Select up to 3 to outreach in parallel."
+              : "Ranked by fit with your brief and your team's historical preferences. Select up to 3 to outreach in parallel."}
+        </p>
+      </div>
+
+      <div style={{ padding: "0 32px 16px" }}>
+        {chosenConcept && (
+          <div style={{ marginBottom: 12 }}>
+            <ConceptBadge concept={chosenConcept} />
+          </div>
+        )}
+        <BriefBreakdown brief={brief} />
+      </div>
+
+      {sourcingState === "thinking" ? (
+        <div className="venue-grid">
+          {[1,2,3,4,5].map(i => (
+            <div key={i} className="venue-card" style={{ pointerEvents: "none" }}>
+              <div className="shimmer" style={{ height: 110, borderRadius: 0 }}></div>
+              <div className="venue-body">
+                <div className="shimmer" style={{ height: 16, marginBottom: 8 }}></div>
+                <div className="shimmer" style={{ height: 12, width: "60%", marginBottom: 12 }}></div>
+                <div className="shimmer" style={{ height: 10, marginBottom: 6 }}></div>
+                <div className="shimmer" style={{ height: 10, width: "80%" }}></div>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <>
+          <div className="venue-grid">
+            {conceptVenues.map((v, i) => (
+              <div
+                key={v.id}
+                className={`venue-card fade-up ${selectedVenues.includes(v.id) ? "selected" : ""}`}
+                style={{ animationDelay: `${i * 60}ms` }}
+                onClick={() => toggleVenue(v.id)}
+              >
+                <div className="venue-img">
+                  <div className="venue-img-pattern"></div>
+                  <span style={{ zIndex: 1 }}>{v.initials}</span>
+                  <div className="venue-score">{v.score}</div>
+                </div>
+                <div className="venue-body">
+                  {chosenConcept && (() => {
+                    const matches = chosenConcept.venueFilter.cuisines.some(c => v.cuisine.includes(c)) || chosenConcept.venueFilter.neighborhoods.includes(v.neighborhood);
+                    return matches ? (
+                      <div style={{ marginBottom: 6 }}>
+                        <ConceptBadge concept={chosenConcept} compact />
+                      </div>
+                    ) : null;
+                  })()}
+                  <div className="venue-name">{v.name}</div>
+                  <div className="venue-meta">
+                    <span>{v.cuisine}</span>
+                    <span>·</span>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
+                      <Icon name="starFill" size={11} color="var(--warning)" />{v.rating}
+                    </span>
+                  </div>
+                  <div className="venue-meta">
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
+                      <Icon name="mapPin" size={11} />{v.neighborhood}
+                    </span>
+                    <span>·</span>
+                    <span>{v.capacity}</span>
+                  </div>
+                  <div className="venue-meta" style={{ marginBottom: 8 }}>
+                    <span>{v.price}</span>
+                  </div>
+                  <div className="venue-reasons">
+                    {v.reasons.map((r, ri) => (
+                      <div key={ri} className="venue-reason">{r}</div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div style={{ position: "sticky", bottom: 0, background: "var(--paper)", borderTop: "1px solid var(--line)", padding: "14px 32px", display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "auto" }}>
+            <div style={{ fontSize: 13, color: "var(--muted)" }}>
+              {selectedVenues.length === 0 ? "Select up to 3 venues to outreach" : `${selectedVenues.length} selected · Reception will reach out in parallel`}
+            </div>
+            <div style={{ display: "flex", gap: 10 }}>
+              <button className="btn btn-secondary" onClick={() => setView("brief")}>Refine brief</button>
+              <button className="btn btn-primary" onClick={onProceed} disabled={selectedVenues.length === 0}>
+                <Icon name="send" size={13} />Send outreach
+              </button>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function BriefBreakdown({ brief }) {
+  return (
+    <div className="ai-summary">
+      <div className="ai-summary-label">
+        <Icon name="sparkle" size={12} color="var(--berry)" />Brief understood
+      </div>
+      <div className="ai-summary-grid">
+        <div><div className="ai-fact-label">Headcount</div><div className="ai-fact-value">14 people</div></div>
+        <div><div className="ai-fact-label">Date</div><div className="ai-fact-value">Thu, Nov 14</div></div>
+        <div><div className="ai-fact-label">Location</div><div className="ai-fact-value">Manhattan</div></div>
+        <div><div className="ai-fact-label">Cuisine</div><div className="ai-fact-value">Italian, Steakhouse</div></div>
+        <div><div className="ai-fact-label">Budget</div><div className="ai-fact-value">~$200 PP</div></div>
+        <div><div className="ai-fact-label">Owner</div><div className="ai-fact-value">Acme renewal team</div></div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// OUTREACH
+// ============================================================
+function OutreachView({ selectedVenues, activeThread, setActiveThread, outreachState, onSend, onConfirm, chosenConcept }) {
+  const threads = selectedVenues.length > 0
+    ? selectedVenues.map(id => VENUES.find(v => v.id === id)).filter(Boolean)
+    : [VENUES[0], VENUES[2], VENUES[3]]; // sensible default if user lands here directly
+  const activeVenue = threads.find(t => t.id === activeThread) || threads[0];
+  if (!activeVenue) return null;
+
+  const threadStatus = (id) => {
+    if (outreachState === "draft") return { status: "draft", time: "Draft" };
+    if (outreachState === "sending") return { status: "sending", time: "Sending…" };
+    if (id === "v1") return { status: "replied", time: "Replied · 45m ago" };
+    if (id === "v3") return { status: "replied", time: "Replied · 1h ago" };
+    return { status: "awaiting", time: "Awaiting reply" };
+  };
+
+  return (
+    <div className="fade-up" style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
+      <div className="outreach-grid">
+        <div className="outreach-list">
+          <div style={{ padding: "14px 18px", borderBottom: "1px solid var(--line)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div className="panel-title">Vendor threads</div>
+            {outreachState === "sent" && <span className="pill pill-cream">2 of 3 replied</span>}
+          </div>
+          {threads.map((v) => {
+            const st = threadStatus(v.id);
+            return (
+              <div key={v.id} className={`thread-item ${activeThread === v.id ? "active" : ""}`} onClick={() => setActiveThread(v.id)}>
+                <div className="thread-row">
+                  <div className="thread-from">{v.name}</div>
+                  <div className="thread-time">{st.time}</div>
+                </div>
+                <div className="thread-preview">
+                  {st.status === "draft" && "Draft: Hi, we're planning a corporate dinner for…"}
+                  {st.status === "sending" && "Sending outreach…"}
+                  {st.status === "replied" && v.id === "v1" && "Hello! Yes, we have availability on Nov 14…"}
+                  {st.status === "replied" && v.id === "v3" && "Confirming we can host 14 on Nov 14…"}
+                  {st.status === "awaiting" && "Sent · waiting for reply"}
+                </div>
+                <div className="thread-status-row">
+                  {st.status === "draft" && <span className="pill pill-cream">Draft</span>}
+                  {st.status === "sending" && <span className="pill pill-warning">Sending</span>}
+                  {st.status === "replied" && <span className="pill pill-green"><Icon name="check" size={9} />Replied</span>}
+                  {st.status === "awaiting" && <span className="pill pill-warning"><Icon name="clock" size={9} />Awaiting</span>}
+                  {st.status === "replied" && <span className="pill pill-cream">Action required</span>}
+                </div>
+              </div>
+            );
+          })}
+
+          {outreachState === "sent" && (
+            <div className="loading-row">
+              <div className="spinner"></div>
+              Following up with L'Artusi at SLA gate (36h)…
+            </div>
+          )}
+        </div>
+
+        <div className="thread-detail">
+          <ThreadDetail venue={activeVenue} outreachState={outreachState} onSend={onSend} onConfirm={onConfirm} chosenConcept={chosenConcept} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ThreadDetail({ venue, outreachState, onSend, onConfirm, chosenConcept }) {
+  // Draft adapts to the chosen creative concept
+  const conceptOpener = chosenConcept
+    ? `\n\nWe're calling the series "${chosenConcept.name}" — the idea: ${chosenConcept.tagline} ${chosenConcept.venueArchetype} ${venue.name} keeps coming up in our planning for exactly that reason.`
+    : ` and ${venue.name} caught my eye — both for your private dining capability and your reputation in ${venue.neighborhood}.`;
+
+  const conceptCloser = chosenConcept
+    ? `\n\nOne thing worth flagging — part of the concept: ${chosenConcept.activityFlavor} If that's something you can accommodate (or want to weigh in on), I'd love your read.`
+    : "";
+
+  const draftBody = `Hi ${venue.name} team,
+
+We're planning a dinner for 14 guests on Thursday, November 14${conceptOpener}
+
+A few specifics:
+• Headcount: 14 (firm; may flex by 1 either way)
+• Time: Arrival 6:30 PM, dinner 7:00 PM
+• Budget: ~$200 per person, all-in (food + non-alcoholic + service)
+• Format: Open to your prix fixe options or chef's selection
+• Dietary: 2 vegetarians; we'll confirm allergies via intake${conceptCloser}
+
+Could you share availability for the date, your private dining options for ~14, and your standard F&B minimum and deposit terms?
+
+Looking forward,
+Reception (on behalf of Kon at Sprig)`;
+
+  const showReply = outreachState === "sent" && (venue.id === "v1" || venue.id === "v3");
+
+  return (
+    <>
+      <div className="thread-header">
+        {chosenConcept && (
+          <div style={{ marginBottom: 8 }}>
+            <ConceptBadge concept={chosenConcept} compact />
+          </div>
+        )}
+        <div className="thread-subject">Re: Private dining for 14 · Thu Nov 14</div>
+        <div className="thread-participants">
+          <strong>{venue.name}</strong> · events@{venue.name.toLowerCase().replace(/[^a-z]/g, '')}.com  ·  Started by Reception
+        </div>
+      </div>
+
+      {showReply && (
+        <div className="ai-summary">
+          <div className="ai-summary-label">
+            <Icon name="sparkle" size={12} color="var(--berry)" />Reply parsed by Reception
+          </div>
+          <div className="ai-summary-grid">
+            <div><div className="ai-fact-label">Available dates</div><div className="ai-fact-value">{venue.id === "v1" ? "Nov 14 ✓ (also 13, 15)" : "Nov 14 ✓"}</div></div>
+            <div><div className="ai-fact-label">Pricing</div><div className="ai-fact-value">{venue.id === "v1" ? "$185 PP prix fixe" : "$145–175 PP"}</div></div>
+            <div><div className="ai-fact-label">Capacity</div><div className="ai-fact-value">{venue.id === "v1" ? "Up to 16 in PDR" : "Up to 16 in PDR"}</div></div>
+            <div><div className="ai-fact-label">Deposit</div><div className="ai-fact-value">{venue.id === "v1" ? "$500 to confirm" : "$400 to confirm"}</div></div>
+          </div>
+        </div>
+      )}
+
+      <div className="message outbound">
+        <div className="message-header">
+          <div className="message-sender"><span className="agent-tag">Agent</span>Reception</div>
+          <div className="message-time">{outreachState === "draft" ? "Draft" : "Sent · 2h ago"}</div>
+        </div>
+        <div className="message-body">{draftBody}</div>
+      </div>
+
+      {showReply && venue.id === "v1" && (
+        <div className="message inbound">
+          <div className="message-header">
+            <div className="message-sender">Maria · {venue.name} Events</div>
+            <div className="message-time">45m ago</div>
+          </div>
+          <div className="message-body">{`Hello!
+
+Yes, we have availability on November 14 and our private dining room comfortably accommodates up to 16 guests. We'd love to host you.
+
+Our standard offerings for groups of 14 are either a 3-course prix fixe at $185 PP or a 5-course tasting at $245 PP (both excluding beverages and 22% service). We require a $500 deposit to hold the room, refundable up to 7 days prior.
+
+Happy to share menus and arrange a walkthrough if helpful. Let me know how you'd like to proceed.
+
+Warmly,
+Maria`}</div>
+        </div>
+      )}
+      {showReply && venue.id === "v3" && (
+        <div className="message inbound">
+          <div className="message-header">
+            <div className="message-sender">James · {venue.name} Events</div>
+            <div className="message-time">1h ago</div>
+          </div>
+          <div className="message-body">{`Hi Reception,
+
+Confirming we can host 14 on Nov 14 in our PDR. Our group menu starts at $145 PP (3-course) and goes to $175 PP (5-course). F&B minimum for that night is $2,800 — your party should easily clear it.
+
+Deposit is $400. Let me know which menu and I'll send the contract.
+
+Thanks,
+James`}</div>
+        </div>
+      )}
+
+      {showReply && venue.id === "v1" && (
+        <div className="decision-card">
+          <div className="decision-label">Reception recommends</div>
+          <div className="decision-title">Confirm Gramercy Tavern · 3-course prix fixe</div>
+          <div className="decision-body">
+            Beats Quality Meats on cuisine fit (American-modern matches your team's last 3 picks) and on responsiveness (replied 15m faster). Within budget at $185 PP. Total all-in estimated $3,490 incl. service.
+          </div>
+          <div className="decision-actions">
+            <button className="btn btn-decision-primary" onClick={() => onConfirm(venue.id)}>
+              <Icon name="check" size={13} />Confirm and book
+            </button>
+            <button className="btn btn-decision-secondary"><Icon name="edit" size={13} />Negotiate further</button>
+            <button className="btn btn-decision-secondary"><Icon name="x" size={13} />Decline politely</button>
+          </div>
+        </div>
+      )}
+
+      {outreachState === "draft" && (
+        <div style={{ display: "flex", gap: 10, marginTop: 12 }}>
+          <button className="btn btn-secondary"><Icon name="edit" size={13} />Edit draft</button>
+          <button className="btn btn-primary" onClick={onSend}>
+            <Icon name="send" size={13} />Approve and send to all
+          </button>
+        </div>
+      )}
+      {outreachState === "sending" && (
+        <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "14px 18px", color: "var(--berry)", fontSize: 13 }}>
+          <div className="spinner"></div>Sending personalized outreach to all venues…
+        </div>
+      )}
+    </>
+  );
+}
+
+// ============================================================
+// GUESTS / LEAD GEN
+// ============================================================
+function GuestsView({ selectedGuests, toggleGuest, rsvps, setRsvp, setView }) {
+  const externalGuests = SUGGESTED_GUESTS.filter(g => !g.internal);
+  const internalGuests = SUGGESTED_GUESTS.filter(g => g.internal);
+
+  const yes = selectedGuests.filter(id => rsvps[id] === "yes").length;
+  const maybe = selectedGuests.filter(id => rsvps[id] === "maybe").length;
+
+  return (
+    <div className="fade-up">
+      <div className="page-header">
+        <div className="page-eyebrow">Step 06 · Guest list</div>
+        <h1 className="page-title">Who should be at the table?</h1>
+        <p className="page-subtitle">Reception suggested invitees from your HubSpot Acme deal — ranked by influence on the renewal. Add anyone we missed; we'll send invites and track RSVPs.</p>
+      </div>
+
+      <div style={{ padding: "0 32px 16px" }}>
+        <div className="ai-summary">
+          <div className="ai-summary-label">
+            <Icon name="sparkle" size={12} color="var(--berry)" />Suggested from CRM
+          </div>
+          <div style={{ fontSize: 13 }}>
+            Pulled from the <strong>Acme Corp · Renewal Q1</strong> opportunity in HubSpot. Ranked by recent activity, prior dinner attendance, and influence score on the deal.
+          </div>
+        </div>
+      </div>
+
+      <div style={{ padding: "0 32px 24px", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+        <div className="panel">
+          <div className="panel-header">
+            <div className="panel-title">From Acme Corp ({externalGuests.filter(g => selectedGuests.includes(g.id)).length})</div>
+            <button className="btn btn-secondary btn-sm"><Icon name="plus" size={12} />Add guest</button>
+          </div>
+          <div>
+            <div style={{ display: "grid", gridTemplateColumns: "auto 1.5fr 1fr 1fr 80px 80px", gap: 12, padding: "8px 18px", fontSize: 11, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.06em", borderBottom: "1px solid var(--line)" }}>
+              <span></span><span>Guest</span><span>CRM score</span><span>RSVP</span><span></span><span></span>
+            </div>
+            {externalGuests.map(g => {
+              const sel = selectedGuests.includes(g.id);
+              return (
+                <div key={g.id} className="guest-row" style={{ opacity: sel ? 1 : 0.55 }}>
+                  <div className="guest-avatar">{g.name.split(" ").map(n => n[0]).join("")}</div>
+                  <div>
+                    <div className="guest-name">{g.name}</div>
+                    <div className="guest-sub">{g.title} · {g.reason}</div>
+                  </div>
+                  <div>
+                    {g.crmScore && <span className="pill pill-cream">{g.crmScore}/100</span>}
+                  </div>
+                  <div>
+                    {sel && (
+                      <div className="guest-rsvp-toggle">
+                        <button className={`rsvp-btn yes ${rsvps[g.id] === "yes" ? "active" : ""}`} onClick={() => setRsvp(g.id, "yes")} title="Yes"><Icon name="check" size={11} /></button>
+                        <button className={`rsvp-btn maybe ${rsvps[g.id] === "maybe" ? "active" : ""}`} onClick={() => setRsvp(g.id, "maybe")} title="Maybe">?</button>
+                        <button className={`rsvp-btn no ${rsvps[g.id] === "no" ? "active" : ""}`} onClick={() => setRsvp(g.id, "no")} title="No"><Icon name="x" size={11} /></button>
+                      </div>
+                    )}
+                  </div>
+                  <div></div>
+                  <button className="btn btn-secondary btn-sm" onClick={() => toggleGuest(g.id)}>
+                    {sel ? "Remove" : "Add"}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="panel">
+          <div className="panel-header">
+            <div className="panel-title">From your team ({internalGuests.filter(g => selectedGuests.includes(g.id)).length})</div>
+          </div>
+          <div>
+            {internalGuests.map(g => {
+              const sel = selectedGuests.includes(g.id);
+              return (
+                <div key={g.id} className="guest-row" style={{ opacity: sel ? 1 : 0.55, gridTemplateColumns: "auto 1.5fr 1fr 1fr 80px" }}>
+                  <div className="guest-avatar" style={{ background: "linear-gradient(135deg, var(--berry-light), var(--berry))" }}>{g.name.split(" ").map(n => n[0]).join("")}</div>
+                  <div>
+                    <div className="guest-name">{g.name}</div>
+                    <div className="guest-sub">{g.title} · {g.reason}</div>
+                  </div>
+                  <div></div>
+                  <div>
+                    {sel && rsvps[g.id] && (
+                      <span className={`pill ${rsvps[g.id] === "yes" ? "pill-green" : rsvps[g.id] === "maybe" ? "pill-warning" : "pill-cream"}`}>
+                        {rsvps[g.id] === "yes" && <><Icon name="check" size={9} />Going</>}
+                        {rsvps[g.id] === "maybe" && "Maybe"}
+                        {rsvps[g.id] === "no" && "No"}
+                      </span>
+                    )}
+                  </div>
+                  <button className="btn btn-secondary btn-sm" onClick={() => toggleGuest(g.id)}>
+                    {sel ? "Remove" : "Add"}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      <div style={{ position: "sticky", bottom: 0, background: "var(--paper)", borderTop: "1px solid var(--line)", padding: "14px 32px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div style={{ fontSize: 13, color: "var(--muted)" }}>
+          {selectedGuests.length} invited · {yes} confirmed · {maybe} maybe
+        </div>
+        <div style={{ display: "flex", gap: 10 }}>
+          <button className="btn btn-secondary" onClick={() => setView("outreach")}><Icon name="chevronLeft" size={13} />Back</button>
+          <button className="btn btn-primary" onClick={() => setView("billing")}>
+            Send invites and continue<Icon name="arrowRight" size={13} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// BILLING / DEPOSIT
+// ============================================================
+function BillingView({ depositPaid, setShowDepositModal, setView }) {
+  return (
+    <div className="fade-up">
+      <div className="page-header">
+        <div className="page-eyebrow">Step 07 · Deposit</div>
+        <h1 className="page-title">Confirm the venue with a $500 deposit.</h1>
+        <p className="page-subtitle">Reception captured the deposit terms from Maria's reply. Approve below and we'll route the payment through your connected corporate card.</p>
+      </div>
+
+      <div style={{ padding: "0 32px 24px", display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 16 }}>
+        <div className="panel">
+          <div className="panel-header">
+            <div className="panel-title">Deposit details</div>
+            <span className={`pill ${depositPaid ? "pill-green" : "pill-warning"}`}>
+              {depositPaid ? <><Icon name="check" size={9} />Paid</> : "Pending approval"}
+            </span>
+          </div>
+          <div className="panel-body" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <div className="detail-row"><span className="detail-label">Venue</span><span className="detail-value">Gramercy Tavern</span></div>
+            <div className="detail-row"><span className="detail-label">Event</span><span className="detail-value">Acme Renewal Dinner · Nov 14</span></div>
+            <div className="detail-row"><span className="detail-label">Deposit amount</span><span className="detail-value highlight">$500.00</span></div>
+            <div className="detail-row"><span className="detail-label">Refundable until</span><span className="detail-value">Nov 7 (7 days prior)</span></div>
+            <div className="detail-row"><span className="detail-label">Payment method</span><span className="detail-value">AmEx Corporate ····6411</span></div>
+            <div className="detail-row"><span className="detail-label">Charged to</span><span className="detail-value">Marketing → Field Events → Q4</span></div>
+
+            <div style={{ marginTop: 16, paddingTop: 16, borderTop: "1px solid var(--line-soft)" }}>
+              <div className="detail-row"><span className="detail-label">Estimated total event cost</span><span className="detail-value">$3,490</span></div>
+              <div className="detail-row"><span className="detail-label">Within event budget</span><span className="detail-value" style={{ color: "var(--green)" }}>✓ $4,000 cap</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div className="panel">
+          <div className="panel-header"><div className="panel-title">Auto-billing rules</div></div>
+          <div className="panel-body" style={{ fontSize: 13, lineHeight: 1.5 }}>
+            <div style={{ marginBottom: 12 }}>
+              Reception requires explicit approval for every payment. You can pre-authorize deposits up to a threshold in <strong>Settings</strong>.
+            </div>
+            <div style={{ marginTop: 16, paddingTop: 16, borderTop: "1px solid var(--line-soft)" }}>
+              <div className="setting-label" style={{ marginBottom: 8 }}>Future events</div>
+              <div className="setting-desc">Reception can auto-process deposits under $500 if your guardrails allow. Configure in Settings → Billing.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style={{ position: "sticky", bottom: 0, background: "var(--paper)", borderTop: "1px solid var(--line)", padding: "14px 32px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div style={{ fontSize: 13, color: "var(--muted)" }}>
+          {depositPaid ? "Deposit paid · venue confirmed for Nov 14" : "Reception will not charge without your approval"}
+        </div>
+        <div style={{ display: "flex", gap: 10 }}>
+          <button className="btn btn-secondary" onClick={() => setView("guests")}><Icon name="chevronLeft" size={13} />Back</button>
+          {!depositPaid ? (
+            <button className="btn btn-primary" onClick={() => setShowDepositModal(true)}>
+              <Icon name="creditCard" size={13} />Approve $500 deposit
+            </button>
+          ) : (
+            <button className="btn btn-primary" onClick={() => setView("execution")}>
+              Continue to execution<Icon name="arrowRight" size={13} />
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DepositModal({ onClose, onPay }) {
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header">
+          <div>
+            <div className="onboarding-eyebrow">Confirm payment</div>
+            <div className="modal-title">Pay $500 deposit to Gramercy Tavern</div>
+          </div>
+          <button className="btn btn-ghost" onClick={onClose}><Icon name="x" size={16} /></button>
+        </div>
+        <div className="modal-body">
+          <div style={{ background: "var(--cream-soft)", border: "1px solid var(--line)", borderRadius: 8, padding: 16, marginBottom: 16 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+              <span style={{ color: "var(--muted)", fontSize: 13 }}>Amount</span>
+              <span style={{ fontWeight: 600, fontSize: 16 }}>$500.00 USD</span>
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+              <span style={{ color: "var(--muted)", fontSize: 13 }}>To</span>
+              <span style={{ fontSize: 13 }}>Gramercy Tavern Restaurant LLC</span>
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <span style={{ color: "var(--muted)", fontSize: 13 }}>Card</span>
+              <span style={{ fontSize: 13 }}>AmEx Corporate ····6411</span>
+            </div>
+          </div>
+          <div style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.5 }}>
+            By approving, you authorize Reception to charge this card on your behalf. The payment is logged in your audit trail and synced to your expense system. Refundable until Nov 7.
+          </div>
+        </div>
+        <div className="modal-footer">
+          <button className="btn btn-secondary" onClick={onClose}>Cancel</button>
+          <button className="btn btn-primary" onClick={onPay}><Icon name="check" size={13} />Approve and pay</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// EXECUTION
+// ============================================================
+function ExecutionView({ confirmedVenue, tasks, toggleTask, setView, depositPaid }) {
+  const venue = VENUES.find(v => v.id === confirmedVenue) || VENUES[0];
+  const completed = tasks.filter(t => t.done).length;
+
+  return (
+    <div className="fade-up">
+      <div className="page-header">
+        <div className="page-eyebrow">Step 08 · Execution</div>
+        <h1 className="page-title">Acme Renewal Dinner · {venue.name}</h1>
+        <p className="page-subtitle">
+          Confirmed for Thursday, Nov 14 · 14 guests · 3-course prix fixe at $185 PP. Reception generated a 10-step plan; the agent owns 7, you own 3.
+        </p>
+      </div>
+
+      <div style={{ padding: "0 32px", marginBottom: 16 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12 }}>
+          <StatTile label="Status" value="Confirmed" color="var(--green)" />
+          <StatTile label="Days to event" value="11" />
+          <StatTile label="Tasks complete" value={`${completed} / ${tasks.length}`} />
+          <StatTile label="Budget" value="$3,490" sub="of $4,000 cap" />
+        </div>
+      </div>
+
+      <div style={{ padding: "0 32px 24px", display: "grid", gridTemplateColumns: "1.3fr 1fr", gap: 16 }}>
+        <div className="panel">
+          <div className="panel-header">
+            <div className="panel-title">Execution plan</div>
+            <span className="pill pill-cream">{tasks.filter(t => t.owner === "agent").length} agent · {tasks.filter(t => t.owner === "you").length} you</span>
+          </div>
+          <div>
+            {tasks.map(t => (
+              <div key={t.id} className="task-row">
+                <div className={`task-check ${t.done ? "done" : ""}`} onClick={() => toggleTask(t.id)}>
+                  {t.done && <Icon name="check" size={11} />}
+                </div>
+                <div className="task-content">
+                  <div className={`task-title ${t.done ? "done" : ""}`}>{t.title}</div>
+                  <div className="task-meta">
+                    {t.time}
+                    {t.phase && <span style={{ marginLeft: 8, color: "var(--rose)" }}>· {phaseLabel(t.phase)}</span>}
+                  </div>
+                </div>
+                <span className={`task-owner ${t.owner === "agent" ? "agent" : ""}`}>
+                  {t.owner === "agent" ? "Agent" : "You"}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <div className="panel">
+            <div className="panel-header">
+              <div className="panel-title">Event details</div>
+              <button className="btn btn-ghost"><Icon name="edit" size={13} /></button>
+            </div>
+            <div className="panel-body" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <div className="detail-row"><span className="detail-label">Venue</span><span className="detail-value">{venue.name}</span></div>
+              <div className="detail-row"><span className="detail-label">Address</span><span className="detail-value">{venue.address}</span></div>
+              <div className="detail-row"><span className="detail-label">Date</span><span className="detail-value">Thu, Nov 14 · 7:00 PM</span></div>
+              <div className="detail-row"><span className="detail-label">Headcount</span><span className="detail-value">14 confirmed (12 RSVP'd)</span></div>
+              <div className="detail-row"><span className="detail-label">Menu</span><span className="detail-value">3-course prix fixe · $185 PP</span></div>
+              <div className="detail-row"><span className="detail-label">Deposit</span><span className="detail-value" style={{ color: depositPaid ? "var(--green)" : "var(--warning)" }}>{depositPaid ? "✓ Paid" : "Pending"}</span></div>
+              <div className="detail-row"><span className="detail-label">CRM link</span><span className="detail-value highlight">Acme Corp · Renewal Q1</span></div>
+            </div>
+          </div>
+
+          <div className="panel">
+            <div className="panel-header"><div className="panel-title">Activity</div></div>
+            <div className="timeline">
+              <div className="timeline-line"></div>
+              <TimelineItem title="Reception confirmed Gramercy Tavern hold" time="2h ago" green />
+              <TimelineItem title="Sent dietary intake form to 14 attendees" time="2h ago" green />
+              <TimelineItem title="Drafted prix-fixe menu approval for review" time="1h ago" green />
+              <TimelineItem title="Awaiting your menu approval" time="Now" muted />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style={{ position: "sticky", bottom: 0, background: "var(--paper)", borderTop: "1px solid var(--line)", padding: "14px 32px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div style={{ fontSize: 13, color: "var(--muted)" }}>
+          11 days until event · Reception is monitoring SLAs
+        </div>
+        <div style={{ display: "flex", gap: 10 }}>
+          <button className="btn btn-secondary" onClick={() => setView("billing")}><Icon name="chevronLeft" size={13} />Back</button>
+          <button className="btn btn-primary" onClick={() => setView("live")}>
+            Jump to event day<Icon name="arrowRight" size={13} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function phaseLabel(p) {
+  return ({ booking: "Booking", campaign: "Campaign", billing: "Billing", live: "Day-of", post: "Post-event" })[p] || p;
+}
+
+function StatTile({ label, value, sub, color }) {
+  return (
+    <div className="panel" style={{ padding: 14 }}>
+      <div className="stat-label">{label}</div>
+      <div className="stat-value" style={{ color: color || "var(--ink)", fontSize: 24 }}>{value}</div>
+      {sub && <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 2 }}>{sub}</div>}
+    </div>
+  );
+}
+
+function TimelineItem({ title, time, muted, green }) {
+  return (
+    <div className="timeline-item">
+      <div className={`timeline-dot ${muted ? "muted" : green ? "green" : ""}`}></div>
+      <div className="timeline-content">
+        <div className="timeline-title">{title}</div>
+        <div className="timeline-time">{time}</div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// LIVE EVENT (Day-of)
+// ============================================================
+function LiveEventView({ livePhase, setLivePhase, setView }) {
+  return (
+    <div className="fade-up">
+      <div className="live-banner">
+        <div className="pulse-dot-live"></div>
+        <strong>LIVE</strong>
+        <span style={{ opacity: 0.9 }}>Acme Renewal Dinner · Gramercy Tavern · Started 7:04 PM</span>
+        <div style={{ marginLeft: "auto", display: "flex", gap: 8 }}>
+          <button className="btn btn-sm" style={{ background: "rgba(255,255,255,0.15)", color: "white", border: "1px solid rgba(255,255,255,0.3)" }} onClick={() => setLivePhase(livePhase === "pre" ? "active" : livePhase === "active" ? "wrap" : "pre")}>
+            Simulate next moment <Icon name="arrowRight" size={11} />
+          </button>
+        </div>
+      </div>
+
+      <div className="page-header">
+        <div className="page-eyebrow">Step 09 · Day-of</div>
+        <h1 className="page-title">{livePhase === "pre" ? "Reception is on standby." : livePhase === "active" ? "Event in progress." : "Wrapping up."}</h1>
+        <p className="page-subtitle">
+          {livePhase === "pre" && "Pre-arrival window. Reception sent reminders 2 hours before; tracking RSVPs and any last-minute messages from the venue."}
+          {livePhase === "active" && "Guests are seated. Reception is monitoring the SMS thread with Maria for any escalations and noting the photo your AE sent for the post-event recap."}
+          {livePhase === "wrap" && "Final guests departed. Reception captured a wrap report and is preparing to send post-event surveys in the morning."}
+        </p>
+      </div>
+
+      <div style={{ padding: "0 32px 24px", display: "grid", gridTemplateColumns: "1.2fr 1fr", gap: 16 }}>
+        <div className="panel">
+          <div className="panel-header">
+            <div className="panel-title">Live activity</div>
+            <span className="pill pill-info"><Icon name="activity" size={9} />Real-time</span>
+          </div>
+          <div className="timeline" style={{ padding: "10px 0" }}>
+            <div className="timeline-line"></div>
+            {livePhase === "pre" && (<>
+              <TimelineItem title="Sent same-day arrival reminders to 14 attendees" time="5:00 PM" green />
+              <TimelineItem title="Confirmed final headcount with Maria · 14 guests" time="4:32 PM" green />
+              <TimelineItem title="Synced calendar invites with venue address & dress code" time="3:45 PM" green />
+              <TimelineItem title="Watching SMS thread with Maria for last-minute changes" time="Now" muted />
+            </>)}
+            {livePhase === "active" && (<>
+              <TimelineItem title="Guests seated — Maria confirmed via SMS" time="7:04 PM" green />
+              <TimelineItem title="2 vegetarian meals confirmed plated" time="7:12 PM" green />
+              <TimelineItem title="Tom (Sprig AE) sent photo · added to event recap" time="7:24 PM" green />
+              <TimelineItem title="Monitoring for any same-day issues" time="Now" muted />
+            </>)}
+            {livePhase === "wrap" && (<>
+              <TimelineItem title="Maria confirmed final guest departure" time="10:18 PM" green />
+              <TimelineItem title="Final invoice received · $3,512 (within budget)" time="10:25 PM" green />
+              <TimelineItem title="Photo album compiled · 7 photos from Tom" time="10:30 PM" green />
+              <TimelineItem title="Drafted post-event recap for HubSpot" time="10:34 PM" green />
+              <TimelineItem title="Scheduled feedback survey for tomorrow 9 AM" time="Just now" green />
+            </>)}
+          </div>
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <div className="panel">
+            <div className="panel-header">
+              <div className="panel-title">SMS with venue</div>
+              <span className="pill pill-cream"><Icon name="phone" size={9} />Maria</span>
+            </div>
+            <div style={{ padding: 14, display: "flex", flexDirection: "column", gap: 10 }}>
+              <SmsBubble side="left" text="Setup is ready! Room looks great." time="6:48 PM" />
+              <SmsBubble side="right" text="Perfect — first guests just confirmed they're 5 min out." time="6:52 PM" agent />
+              {livePhase !== "pre" && (
+                <>
+                  <SmsBubble side="left" text="All 14 seated. Will let you know if anything comes up." time="7:04 PM" />
+                  <SmsBubble side="right" text="Sounds good. Tom (the AE) is your point if anything urgent." time="7:05 PM" agent />
+                </>
+              )}
+              {livePhase === "wrap" && (
+                <SmsBubble side="left" text="Group just left. Everyone seemed thrilled. Invoice incoming." time="10:18 PM" />
+              )}
+            </div>
+          </div>
+
+          <div className="panel">
+            <div className="panel-header"><div className="panel-title">Live RSVP</div></div>
+            <div className="panel-body" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <div className="detail-row"><span className="detail-label">Confirmed seated</span><span className="detail-value" style={{ color: "var(--green)" }}>{livePhase === "pre" ? "—" : "14 / 14"}</span></div>
+              <div className="detail-row"><span className="detail-label">Late arrivals</span><span className="detail-value">{livePhase === "pre" ? "—" : "1 (8 min)"}</span></div>
+              <div className="detail-row"><span className="detail-label">Special meals served</span><span className="detail-value">{livePhase === "pre" ? "—" : "2 vegetarian"}</span></div>
+              <div className="detail-row"><span className="detail-label">Live spend</span><span className="detail-value" style={{ color: livePhase === "wrap" ? "var(--green)" : "var(--ink)" }}>{livePhase === "wrap" ? "$3,512 · within $4,000 cap" : "Tracking"}</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style={{ position: "sticky", bottom: 0, background: "var(--paper)", borderTop: "1px solid var(--line)", padding: "14px 32px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div style={{ fontSize: 13, color: "var(--muted)" }}>
+          {livePhase === "pre" && "Pre-event window · Reception will alert you if anything changes"}
+          {livePhase === "active" && "Event in progress · the agent has your back"}
+          {livePhase === "wrap" && "Event complete · post-event flow ready"}
+        </div>
+        <div style={{ display: "flex", gap: 10 }}>
+          <button className="btn btn-secondary" onClick={() => setView("execution")}><Icon name="chevronLeft" size={13} />Back</button>
+          <button className="btn btn-primary" onClick={() => setView("post")} disabled={livePhase !== "wrap"}>
+            Post-event flow<Icon name="arrowRight" size={13} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SmsBubble({ side, text, time, agent }) {
+  return (
+    <div style={{ display: "flex", justifyContent: side === "right" ? "flex-end" : "flex-start" }}>
+      <div style={{ maxWidth: "80%" }}>
+        <div style={{
+          background: side === "right" ? "var(--berry)" : "var(--cream-soft)",
+          color: side === "right" ? "var(--cream)" : "var(--ink)",
+          padding: "8px 12px",
+          borderRadius: side === "right" ? "12px 12px 4px 12px" : "12px 12px 12px 4px",
+          fontSize: 13,
+          lineHeight: 1.4,
+        }}>{text}</div>
+        <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 4, textAlign: side === "right" ? "right" : "left" }}>
+          {agent && <span style={{ color: "var(--berry)", fontWeight: 600 }}>Agent · </span>}
+          {time}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// POST-EVENT
+// ============================================================
+function PostEventView({ feedbackRating, setFeedbackRating, feedbackText, setFeedbackText, feedbackSubmitted, onSubmit, setView, chosenConcept }) {
+  return (
+    <div className="fade-up">
+      <div className="page-header">
+        <div className="page-eyebrow">Step 10 · Post-event</div>
+        <h1 className="page-title">{feedbackSubmitted ? "Thanks — feeding learnings back to the model." : "How did Acme go?"}</h1>
+        <p className="page-subtitle">
+          {feedbackSubmitted
+            ? "Reception is updating your team's preference model and syncing the event outcome to HubSpot. This is the part most teams skip — it's the part that compounds."
+            : "Two minutes of feedback teaches Reception what to do better next time. Your responses feed the customer-specific preference model."}
+        </p>
+      </div>
+
+      <div style={{ padding: "0 32px 24px", display: "grid", gridTemplateColumns: "1.2fr 1fr", gap: 16 }}>
+        {!feedbackSubmitted ? (
+          <div className="panel">
+            <div className="panel-header"><div className="panel-title">Quick feedback</div></div>
+            <div className="panel-body" style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+              <div>
+                <div className="form-label">Overall, how did Gramercy Tavern do?</div>
+                <div className="star-rating">
+                  {[1,2,3,4,5].map(n => (
+                    <button key={n} className={`star-btn ${n <= feedbackRating ? "active" : ""}`} onClick={() => setFeedbackRating(n)}>
+                      <Icon name={n <= feedbackRating ? "starFill" : "star"} size={22} />
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <div className="form-label">What went well or could be better?</div>
+                <textarea
+                  className="form-textarea"
+                  placeholder="Service was excellent. The 3-course pacing felt rushed for the conversation — would do 4-course next time."
+                  value={feedbackText}
+                  onChange={(e) => setFeedbackText(e.target.value)}
+                />
+              </div>
+
+              <div>
+                <div className="form-label">Did this dinner advance the deal?</div>
+                <div style={{ display: "flex", gap: 8 }}>
+                  <button className="btn btn-secondary"><Icon name="check" size={13} />Yes</button>
+                  <button className="btn btn-secondary">Maybe</button>
+                  <button className="btn btn-secondary">No</button>
+                </div>
+              </div>
+
+              <button className="btn btn-primary" style={{ alignSelf: "flex-start" }} onClick={onSubmit} disabled={feedbackRating === 0}>
+                <Icon name="check" size={13} />Submit and learn
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="panel">
+            <div className="panel-header"><div className="panel-title">Reception is learning</div></div>
+            <div className="panel-body">
+              <div className="ai-summary" style={{ marginBottom: 18 }}>
+                <div className="ai-summary-label"><Icon name="sparkle" size={12} color="var(--berry)" />What Reception learned</div>
+                <div style={{ fontSize: 13, lineHeight: 1.5 }}>
+                  <div style={{ marginBottom: 8 }}>· <strong>Gramercy Tavern</strong> ranked higher in your team's preference model (now 4.6/5 avg).</div>
+                  <div style={{ marginBottom: 8 }}>· <strong>3-course pacing</strong> tagged as "feels rushed for renewal dinners" — future briefs will default to 4-course.</div>
+                  <div>· The {feedbackRating}-star rating + "advanced the deal" signal will boost similar venues next time.</div>
+                </div>
+              </div>
+
+              <div className="timeline">
+                <div className="timeline-line"></div>
+                <TimelineItem title="Updated preference model with new signals" time="Just now" green />
+                <TimelineItem title="Synced event outcome to HubSpot Acme deal" time="Just now" green />
+                <TimelineItem title="Pushed event spend to Brex expense report" time="Just now" green />
+                <TimelineItem title="Sent thank-you note to Maria at Gramercy" time="Just now" green />
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <div className="panel">
+            <div className="panel-header"><div className="panel-title">Event recap (auto-drafted)</div></div>
+            <div className="panel-body" style={{ fontSize: 13, lineHeight: 1.6, color: "var(--ink)" }}>
+              <div className="onboarding-eyebrow" style={{ marginBottom: 8 }}>Synced to Acme Corp · Renewal Q1</div>
+              <p style={{ marginBottom: 8 }}><strong>Outcome:</strong> 14 of 14 invitees attended. Tom Reyes (AE) and David Chen (Acme CTO) had a 30-minute side conversation about platform expansion.</p>
+              <p style={{ marginBottom: 8 }}><strong>Total spend:</strong> $3,512 (under $4,000 cap). Allocated to Marketing → Field Events → Q4.</p>
+              <p><strong>Next steps:</strong> Tom to send proposal expansion deck Friday; follow-up call w/ Rachel Park scheduled Tuesday.</p>
+            </div>
+          </div>
+
+          <div className="panel">
+            <div className="panel-header"><div className="panel-title">Pipeline impact</div></div>
+            <div className="panel-body" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <div className="detail-row"><span className="detail-label">Linked deal</span><span className="detail-value highlight">Acme Corp · Renewal Q1</span></div>
+              <div className="detail-row"><span className="detail-label">Deal value</span><span className="detail-value">$480,000</span></div>
+              <div className="detail-row"><span className="detail-label">Stage before</span><span className="detail-value">Negotiation</span></div>
+              <div className="detail-row"><span className="detail-label">Stage after</span><span className="detail-value" style={{ color: "var(--green)" }}>Negotiation+ (expansion identified)</span></div>
+              <div className="detail-row"><span className="detail-label">Cost per influenced opp</span><span className="detail-value">$3,512 · 0.7% of ARR</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style={{ position: "sticky", bottom: 0, background: "var(--paper)", borderTop: "1px solid var(--line)", padding: "14px 32px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div style={{ fontSize: 13, color: "var(--muted)" }}>
+          The full loop: imagined → concepted → briefed → sourced → outreached → guests → deposit → executed → live → learned.
+        </div>
+        <div style={{ display: "flex", gap: 10 }}>
+          <button className="btn btn-secondary" onClick={() => setView("live")}><Icon name="chevronLeft" size={13} />Back</button>
+          <button className="btn btn-primary" onClick={() => setView("dashboard")}>
+            <Icon name="home" size={13} />Back to dashboard
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// VENDOR INBOX (cross-event)
+// ============================================================
+function InboxView() {
+  const inboxItems = [
+    { from: "Gramercy Tavern · Maria", subj: "Re: Private dining for 14 · Thu Nov 14", preview: "Confirmed. Final menu attached.", time: "45m ago", status: "new", event: "Acme Renewal Dinner" },
+    { from: "L'Artusi · Sofia", subj: "Re: Q4 Board Dinner inquiry", preview: "Yes, Dec 3 is open. Tasting menu options below.", time: "2h ago", status: "new", event: "Q4 Board Dinner" },
+    { from: "Beatrice Inn · Henry", subj: "Re: 22-person off-site Dec 9", preview: "We can host. F&B minimum is $3,800.", time: "3h ago", status: "agent", event: "CSM Off-site" },
+    { from: "Carbone · Roberto", subj: "Re: Private dining inquiry", preview: "Sorry, fully booked for Nov 14. Suggest…", time: "5h ago", status: "agent", event: "Acme Renewal Dinner" },
+    { from: "The Modern · Events", subj: "Re: 14-top Nov 14 inquiry", preview: "We can accommodate. PDR available 7 PM.", time: "Yesterday", status: "agent", event: "Acme Renewal Dinner" },
+    { from: "Quality Meats · James", subj: "Re: Final menu confirmation", preview: "All set. See you Thursday.", time: "Yesterday", status: "agent", event: "Acme Renewal Dinner" },
+    { from: "Estela · Jamie", subj: "Re: Tasting menu pricing", preview: "Sent over our tasting options for Dec 3.", time: "2 days ago", status: "agent", event: "Q4 Board Dinner" },
+  ];
+
+  return (
+    <div className="fade-up">
+      <div className="page-header">
+        <div className="page-eyebrow">Vendor inbox</div>
+        <h1 className="page-title">All vendor threads, in one place.</h1>
+        <p className="page-subtitle">Reception triages incoming replies, handles routine confirmations, and surfaces only what needs your decision. The inbox spans every event you own.</p>
+      </div>
+
+      <div style={{ padding: "0 32px 24px" }}>
+        <div className="panel">
+          <div className="panel-header">
+            <div className="panel-title">7 threads</div>
+            <div style={{ display: "flex", gap: 8 }}>
+              <span className="pill pill-warning">2 need you</span>
+              <span className="pill pill-green">5 agent-handled</span>
+            </div>
+          </div>
+          <div>
+            {inboxItems.map((item, i) => (
+              <div key={i} style={{ padding: "14px 18px", borderBottom: i < inboxItems.length - 1 ? "1px solid var(--line-soft)" : "none", display: "grid", gridTemplateColumns: "1.5fr 2.5fr 1fr auto", gap: 12, alignItems: "center", cursor: "pointer" }}>
+                <div>
+                  <div style={{ fontSize: 13, fontWeight: 600 }}>{item.from}</div>
+                  <div style={{ fontSize: 11, color: "var(--rose)", marginTop: 2 }}>{item.event}</div>
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: 13, fontWeight: 500 }}>{item.subj}</div>
+                  <div style={{ fontSize: 12, color: "var(--muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", marginTop: 2 }}>{item.preview}</div>
+                </div>
+                <div style={{ fontSize: 11, color: "var(--muted)" }}>{item.time}</div>
+                <div>
+                  {item.status === "new" && <span className="pill pill-warning">Action required</span>}
+                  {item.status === "agent" && <span className="pill pill-green"><Icon name="sparkle" size={9} />Agent handled</span>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// CALENDAR
+// ============================================================
+function CalendarView() {
+  const events = [
+    { day: 14, color: "berry", label: "Acme Renewal Dinner", venue: "Gramercy Tavern" },
+    { day: 19, color: "rose", label: "CSM Off-site", venue: "Beatrice Inn" },
+    { day: 21, color: "berry", label: "Tableau Eval Dinner", venue: "Estela" },
+  ];
+  const decEvents = [
+    { day: 3, color: "berry", label: "Q4 Board Dinner", venue: "L'Artusi" },
+    { day: 9, color: "rose", label: "Northeast CSM Off-site", venue: "Beatrice Inn" },
+    { day: 16, color: "rose", label: "Customer Advisory", venue: "TBD" },
+  ];
+
+  const renderMonth = (label, daysInMonth, eventsList, startDow) => {
+    const cells = [];
+    for (let i = 0; i < startDow; i++) cells.push(null);
+    for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+
+    return (
+      <div className="panel" style={{ flex: 1 }}>
+        <div className="panel-header">
+          <div className="panel-title">{label}</div>
+          <span className="pill pill-cream">{eventsList.length} events</span>
+        </div>
+        <div style={{ padding: 16 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 4, fontSize: 10, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 8 }}>
+            {[
+              { k: "sun", l: "S" }, { k: "mon", l: "M" }, { k: "tue", l: "T" },
+              { k: "wed", l: "W" }, { k: "thu", l: "T" }, { k: "fri", l: "F" }, { k: "sat", l: "S" }
+            ].map(d => <div key={d.k} style={{ textAlign: "center", padding: 4 }}>{d.l}</div>)}
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 4 }}>
+            {cells.map((d, i) => {
+              const ev = eventsList.find(e => e.day === d);
+              return (
+                <div key={i} style={{
+                  minHeight: 64,
+                  border: ev ? "1.5px solid var(--berry)" : "1px solid var(--line-soft)",
+                  borderRadius: 6,
+                  padding: 4,
+                  fontSize: 11,
+                  background: ev ? (ev.color === "berry" ? "rgba(109, 46, 70, 0.08)" : "rgba(162, 103, 105, 0.08)") : "transparent",
+                  position: "relative",
+                  cursor: ev ? "pointer" : "default",
+                  display: "flex",
+                  flexDirection: "column",
+                  overflow: "hidden",
+                }}>
+                  {d && <div style={{ fontWeight: ev ? 600 : 400, color: ev ? "var(--berry)" : "var(--ink)" }}>{d}</div>}
+                  {ev && <div style={{ fontSize: 9, color: "var(--berry)", marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>● {ev.label}</div>}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="fade-up">
+      <div className="page-header">
+        <div className="page-eyebrow">Calendar</div>
+        <h1 className="page-title">All your events, on one calendar.</h1>
+        <p className="page-subtitle">Filter by team, owner, status, or region. Reception keeps this in sync with Google Calendar.</p>
+      </div>
+
+      <div style={{ padding: "0 32px 24px", display: "flex", gap: 16 }}>
+        {renderMonth("November 2026", 30, events, 0)}
+        {renderMonth("December 2026", 31, decEvents, 2)}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// ROI VIEW
+// ============================================================
+function RoiView() {
+  return (
+    <div className="fade-up">
+      <div className="page-header">
+        <div className="page-eyebrow">ROI</div>
+        <h1 className="page-title">Pipeline tied to events.</h1>
+        <p className="page-subtitle">Reception links every event to the deals it influenced — automatic CRM-side attribution your finance team can defend.</p>
+      </div>
+
+      <div className="stat-row">
+        <DashStat label="Pipeline influenced" value="$2.4M" trend="+38% YoY" />
+        <DashStat label="Cost per influenced opp" value="$3,512" trend="−12% vs Q3" />
+        <DashStat label="Win rate (event-touched)" value="42%" trend="+18 pp vs untouched" />
+        <DashStat label="Avg deal cycle" value="64 days" trend="−21 days" />
+      </div>
+
+      <div style={{ padding: "24px 32px", display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 16 }}>
+        <div className="panel">
+          <div className="panel-header">
+            <div className="panel-title">Pipeline influenced (last 6 months)</div>
+            <span className="pill pill-cream">$2.68M total</span>
+          </div>
+          <div className="panel-body">
+            <div className="bar-chart">
+              {PAST_EVENTS_FOR_ROI.map((m, i) => (
+                <div key={i} className="bar">
+                  <div className="bar-fill" style={{ height: `${m.height}%`, position: "relative" }}>
+                    <div className="bar-value">${m.pipeline}K</div>
+                  </div>
+                  <div className="bar-label">{m.month}</div>
+                </div>
+              ))}
+            </div>
+            <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 12, lineHeight: 1.5 }}>
+              Each bar shows the dollar value of CRM opportunities touched by an event Reception ran in that month. Pulled from HubSpot deal stages.
+            </div>
+          </div>
+        </div>
+
+        <div className="panel">
+          <div className="panel-header">
+            <div className="panel-title">Top influenced deals</div>
+          </div>
+          <div>
+            {[
+              { name: "Acme Corp · Renewal Q1", value: "$480K", events: 3, stage: "Negotiation+" },
+              { name: "Vuori · New logo", value: "$320K", events: 2, stage: "Proposal" },
+              { name: "Tableau · Expansion", value: "$210K", events: 4, stage: "Closed Won" },
+              { name: "Notion · Renewal", value: "$185K", events: 1, stage: "Discovery" },
+            ].map((d, i) => (
+              <div key={i} style={{ padding: "12px 18px", borderBottom: i < 3 ? "1px solid var(--line-soft)" : "none" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
+                  <span style={{ fontSize: 13, fontWeight: 600 }}>{d.name}</span>
+                  <span style={{ fontSize: 13, fontWeight: 600, color: "var(--berry)" }}>{d.value}</span>
+                </div>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "var(--muted)" }}>
+                  <span>{d.events} events</span>
+                  <span>{d.stage}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// SETTINGS
+// ============================================================
+function SettingsView({ settings, setSettings, maxBudget, setMaxBudget }) {
+  const toggle = (key) => setSettings({ ...settings, [key]: !settings[key] });
+
+  return (
+    <div className="fade-up">
+      <div className="page-header">
+        <div className="page-eyebrow">Settings</div>
+        <h1 className="page-title">Agent guardrails.</h1>
+        <p className="page-subtitle">Reception's bounded autonomy in your hands. Adjust how much the agent can do without asking you.</p>
+      </div>
+
+      <div style={{ padding: "0 32px 24px", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+        <div className="panel">
+          <div className="panel-header"><div className="panel-title">Autonomy</div></div>
+          <div>
+            <SettingRow
+              label="Auto-send vendor outreach"
+              desc="When OFF, you approve every email before it sends. When ON, the agent sends on its own and you see drafts after the fact."
+              checked={settings.autoSend} onToggle={() => toggle("autoSend")}
+            />
+            <SettingRow
+              label="Auto follow-up at SLA gates"
+              desc="If a vendor doesn't reply within your SLA (default 36h), Reception sends a polite nudge automatically."
+              checked={settings.autoFollowUp} onToggle={() => toggle("autoFollowUp")}
+            />
+            <SettingRow
+              label="Auto-process deposits under $500"
+              desc="Reception will charge deposits below this threshold without explicit approval. Larger deposits always require your sign-off."
+              checked={settings.autoBilling} onToggle={() => toggle("autoBilling")}
+            />
+          </div>
+        </div>
+
+        <div className="panel">
+          <div className="panel-header"><div className="panel-title">Budget guardrails</div></div>
+          <div className="panel-body" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+            <div>
+              <div className="form-label">Default max per-person budget</div>
+              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <input type="range" min="100" max="500" step="25" value={maxBudget} onChange={(e) => setMaxBudget(parseInt(e.target.value))} style={{ flex: 1 }} />
+                <span className="serif" style={{ fontSize: 22, fontWeight: 600, color: "var(--berry)", minWidth: 70, textAlign: "right" }}>${maxBudget}</span>
+              </div>
+              <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 6 }}>
+                Reception will flag venues above this PP rate before sending outreach.
+              </div>
+            </div>
+            <div style={{ paddingTop: 14, borderTop: "1px solid var(--line-soft)" }}>
+              <div className="form-label">Reply SLA</div>
+              <select className="form-select" defaultValue="36">
+                <option value="24">24 hours</option>
+                <option value="36">36 hours (default)</option>
+                <option value="48">48 hours</option>
+                <option value="72">72 hours</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div className="panel">
+          <div className="panel-header"><div className="panel-title">Brand voice</div></div>
+          <div className="panel-body" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            <div>
+              <div className="form-label">Sender persona</div>
+              <select className="form-select" defaultValue="reception">
+                <option value="reception">Reception, on behalf of Kon</option>
+                <option value="user">Kon directly</option>
+                <option value="team">Sprig Field Marketing</option>
+              </select>
+            </div>
+            <div>
+              <div className="form-label">Tone</div>
+              <select className="form-select" defaultValue="warm">
+                <option value="warm">Warm and conversational</option>
+                <option value="formal">Polished and formal</option>
+                <option value="casual">Casual and direct</option>
+              </select>
+            </div>
+            <div>
+              <div className="form-label">Sample line</div>
+              <textarea className="form-textarea" defaultValue="We'd love to host the team for a working dinner — looking for somewhere relaxed but worth showing up for."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div className="panel">
+          <div className="panel-header"><div className="panel-title">Data & privacy</div></div>
+          <div>
+            <SettingRow
+              label="Cross-customer learning"
+              desc="Allow Reception to use anonymized signals (vendor responsiveness, day-of reliability) to improve recommendations across all customers. Your event content is never shared."
+              checked={settings.crossLearning} onToggle={() => toggle("crossLearning")}
+            />
+            <div style={{ padding: "14px 18px" }}>
+              <div className="setting-label" style={{ marginBottom: 4 }}>Audit log</div>
+              <div className="setting-desc">Every agent action is recorded. Export at any time.</div>
+              <button className="btn btn-secondary btn-sm" style={{ marginTop: 10 }}><Icon name="file" size={12} />Export audit log</button>
+            </div>
+            <div style={{ padding: "14px 18px", borderTop: "1px solid var(--line-soft)" }}>
+              <div className="setting-label" style={{ marginBottom: 4 }}>Data retention</div>
+              <div className="setting-desc">Backups expire on a 30-day rolling window. You can purge any event.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SettingRow({ label, desc, checked, onToggle }) {
+  return (
+    <div className="setting-row">
+      <div style={{ flex: 1 }}>
+        <div className="setting-label">{label}</div>
+        <div className="setting-desc">{desc}</div>
+      </div>
+      <div className={`toggle ${checked ? "on" : ""}`} onClick={onToggle}></div>
+    </div>
+  );
+}
+
+// ============================================================
+// DEMO BANNER
+// ============================================================
+function DemoBanner() {
+  return (
+    <div className="demo-banner">
+      <div className="demo-banner-dot"></div>
+      Interactive preview — all data is simulated
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
